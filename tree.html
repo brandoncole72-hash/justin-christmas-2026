@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Justin’s Family Tree &amp; Archive Research Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-deep: #050C17;
+    --sky-card: #0B192C;
+    --sky-card-2: #11243E;
+    --aurora-green: #2EE6A6;
+    --aurora-teal: #18B8C7;
+    --gold: #E2B96F;
+    --gold-light: #F5DCA4;
+    --ivory: #FAF7F0;
+    --muted: rgba(250, 247, 240, 0.72);
+    --border: rgba(226, 185, 111, 0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% -10%, rgba(46,230,166,0.13), transparent 55%), var(--sky-deep);
+    color: var(--ivory);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.52;
+    padding-bottom: 56px;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(5, 12, 23, 0.9); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { font-family: 'Cinzel', serif; font-size: 13.5px; color: var(--gold-light); letter-spacing: 0.05em; }
+  .nav-links { display: flex; gap: 12px; flex-wrap: wrap; }
+  .nav-links a { color: var(--ivory); text-decoration: none; font-size: 12.5px; font-weight: 600; opacity: 0.85; }
+  .nav-links a:hover { color: var(--aurora-green); opacity: 1; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 14px; }
+
+  /* Two-Line Emblems Banner */
+  .emblem-bar {
+    display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px;
+  }
+  @media (min-width: 720px) { .emblem-bar { grid-template-columns: 1fr 1fr; } }
+  .emblem-card {
+    background: linear-gradient(155deg, rgba(17,36,62,0.92), rgba(8,18,34,0.96));
+    border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px;
+    display: flex; align-items: center; gap: 13px;
+  }
+  .crest-svg { width: 56px; height: 64px; flex-shrink: 0; }
+  .emblem-title { font-family: 'Cinzel', serif; font-size: 15px; color: var(--gold-light); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .emblem-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; padding: 2px 7px; border-radius: 999px; background: rgba(226,185,111,0.14); border: 1px solid rgba(226,185,111,0.35); color: var(--gold-light); }
+  .emblem-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .inline-edit-btn { font-size: 11px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--aurora-green); cursor: pointer; }
+  .heraldry-note {
+    font-size: 12px; color: var(--muted); background: rgba(226,185,111,0.07);
+    border-left: 3px solid var(--gold); border-radius: 8px; padding: 8px 12px; margin-bottom: 14px;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    background: var(--sky-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
+  }
+  .tb-group { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--ivory);
+  }
+  .btn:hover { background: rgba(226,185,111,0.16); border-color: var(--gold); }
+  .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #0B1526; border: none; }
+  .btn-green { background: rgba(46,230,166,0.16); border-color: var(--aurora-green); color: var(--aurora-green); }
+
+  /* Workspace Grid: Pan/Zoom Tree + Inspector */
+  .workspace { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+  @media (min-width: 880px) { .workspace { grid-template-columns: 1.45fr 1fr; } }
+
+  .tree-viewport {
+    position: relative; height: 460px; overflow: hidden;
+    background: radial-gradient(circle at 50% 25%, rgba(24,184,199,0.1), rgba(5,12,23,0.96) 75%);
+    border: 1.5px solid var(--border); border-radius: 14px; cursor: grab; touch-action: none;
+  }
+  .tree-viewport:active { cursor: grabbing; }
+  .tree-controls {
+    position: absolute; top: 10px; right: 10px; z-index: 10; display: flex; gap: 5px;
+  }
+  .tree-controls button {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+    background: rgba(11,25,44,0.9); color: var(--gold-light); font-weight: 700; cursor: pointer;
+  }
+  .tree-hint {
+    position: absolute; bottom: 8px; left: 10px; z-index: 10; font-size: 11px;
+    color: rgba(250,247,240,0.6); pointer-events: none;
+  }
+  #tree-svg { width: 100%; height: 100%; display: block; }
+
+  .inspector {
+    background: var(--sky-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    max-height: 540px; overflow-y: auto;
+  }
+  .inspector h2 { font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold-light); margin-bottom: 10px; }
+  .field { margin-bottom: 9px; }
+  .field label { display: block; font-size: 11.5px; color: var(--gold-light); font-weight: 600; margin-bottom: 3px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(226,185,111,0.32);
+    background: rgba(5,12,23,0.8); color: var(--ivory); font-size: 13px; font-family: 'Inter', sans-serif;
+  }
+  .field textarea { min-height: 62px; resize: vertical; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* Tabs inside Inspector */
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid rgba(226,185,111,0.2); padding-bottom: 8px; }
+  .tab-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .tab-btn.active { background: rgba(226,185,111,0.16); border-color: var(--gold); color: var(--gold-light); }
+
+  /* Leads list */
+  .lead-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(226,185,111,0.2);
+    border-radius: 9px; padding: 9px 10px; margin-bottom: 8px; font-size: 12.5px;
+  }
+  .conf-pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; margin-right: 6px; }
+  .conf-High { background: rgba(46,230,166,0.2); color: var(--aurora-green); }
+  .conf-Medium { background: rgba(250,204,21,0.2); color: #FACC15; }
+  .conf-Low { background: rgba(248,113,113,0.2); color: #FCA5A5; }
+
+  /* Bottom Panels: Free Sources + Ancestry Burst Queue */
+  .bottom-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 820px) { .bottom-grid { grid-template-columns: 1fr 1fr; } }
+  .panel { background: var(--sky-card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
+  .panel h3 { font-family: 'Cinzel', serif; font-size: 15px; color: var(--gold-light); margin-bottom: 8px; }
+  .source-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .source-chips a {
+    font-size: 11.5px; padding: 4px 9px; border-radius: 999px; text-decoration: none;
+    background: rgba(46,230,166,0.1); border: 1px solid rgba(46,230,166,0.3); color: var(--aurora-green); font-weight: 600;
+  }
+  .source-chips a:hover { background: rgba(46,230,166,0.22); }
+  .burst-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(226,185,111,0.18);
+    margin-bottom: 6px; font-size: 12.5px;
+  }
+
+  /* Dig Deeper Modal */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(4,10,20,0.9); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto;
+    background: var(--sky-card); border: 1.5px solid var(--gold); border-radius: 16px; padding: 18px;
+  }
+  .modal pre {
+    white-space: pre-wrap; word-break: break-word; background: #060E1A; border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #E2EEF9; margin: 10px 0;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">Justin’s Family Tree &amp; Research Workbench</div>
+  <nav class="nav-links">
+    <a href="index.html">Christmas Card</a>
+    <a href="playbook.html">AI Playbook</a>
+    <a href="aurora.html">Aurora 2027–28</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- Two Original Family Emblems -->
+  <section class="emblem-bar">
+    <div class="emblem-card">
+      <!-- Original SVG Heraldic-Style Emblem: Dad's Line -->
+      <svg class="crest-svg" viewBox="0 0 80 92" aria-label="Original Family Emblem for Dad's Line">
+        <path d="M10,10 L70,10 L70,48 C70,70 40,84 40,84 C40,84 10,70 10,48 Z" fill="#0F2340" stroke="#E2B96F" stroke-width="3"/>
+        <path d="M10,44 L70,44" stroke="#E2B96F" stroke-width="2" opacity="0.6"/>
+        <polygon points="40,18 44,30 56,30 46,37 50,49 40,42 30,49 34,37 24,30 36,30" fill="#E2B96F"/>
+        <path d="M22,62 Q40,52 58,62" stroke="#2EE6A6" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M26,70 Q40,61 54,70" stroke="#18B8C7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="emblem-title">
+          <span id="dad-line-label">Dad’s Line</span>
+          <span class="emblem-tag">Original Family Emblem</span>
+          <button class="inline-edit-btn" id="rename-dad-line" type="button">Edit Surname</button>
+        </div>
+        <div class="emblem-sub">Paternal line (Brandon). Click “Edit Surname” anytime to set the confirmed family name.</div>
+      </div>
+    </div>
+
+    <div class="emblem-card">
+      <!-- Original SVG Heraldic-Style Emblem: McKlemurry Line -->
+      <svg class="crest-svg" viewBox="0 0 80 92" aria-label="Original Family Emblem for McKlemurry Line">
+        <path d="M10,10 L70,10 L70,48 C70,70 40,84 40,84 C40,84 10,70 10,48 Z" fill="#172A3A" stroke="#E2B96F" stroke-width="3"/>
+        <path d="M40,10 L40,82" stroke="#E2B96F" stroke-width="1.6" opacity="0.45"/>
+        <path d="M24,28 C32,20 48,20 56,28 C52,38 40,46 40,46 C40,46 28,38 24,28 Z" fill="#2EE6A6" opacity="0.88"/>
+        <circle cx="40" cy="31" r="4.5" fill="#0B192C"/>
+        <path d="M24,60 L40,50 L56,60 L40,72 Z" fill="none" stroke="#E2B96F" stroke-width="2.2"/>
+      </svg>
+      <div>
+        <div class="emblem-title">
+          <span>McKlemurry Line</span>
+          <span class="emblem-tag">Original Family Emblem</span>
+        </div>
+        <div class="emblem-sub">Maternal line (Rebecca McKlemurry; married name McKlemurry-Sparer). Variants: McElmurry, McIlmurray.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="heraldry-note">
+    <strong>Heraldry Note:</strong> Both emblems above are original artwork created for your family tree. Historically, coats of arms belonged to specific individuals (and their direct heirs under heraldic law), not to surnames as a whole—skip paid “surname crest” shops.
+  </div>
+
+  <!-- Action Toolbar -->
+  <div class="toolbar">
+    <div class="tb-group">
+      <button class="btn btn-gold" id="btn-add-person" type="button">+ Add Person</button>
+      <button class="btn btn-green" id="btn-dig-deeper" type="button">Dig Deeper (AI Briefs)</button>
+    </div>
+    <div class="tb-group">
+      <button class="btn" id="btn-export-ged" type="button">Export GEDCOM 5.5.1</button>
+      <button class="btn" id="btn-export-json" type="button">Export JSON</button>
+      <label class="btn" style="display:inline-flex;align-items:center;">Import JSON<input type="file" id="import-json-input" accept=".json" style="display:none;" /></label>
+      <button class="btn" id="btn-reset-tree" type="button">Reset Seed</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <section class="workspace">
+    <div class="tree-viewport" id="tree-viewport">
+      <div class="tree-controls">
+        <button id="zoom-in" type="button" title="Zoom In">+</button>
+        <button id="zoom-out" type="button" title="Zoom Out">−</button>
+        <button id="zoom-fit" type="button" title="Fit View">◎</button>
+      </div>
+      <div class="tree-hint">Drag to pan · Scroll or +/- to zoom · Tap any person to edit or Dig Deeper</div>
+      <svg id="tree-svg" viewBox="0 0 800 460"></svg>
+    </div>
+
+    <aside class="inspector">
+      <h2 id="insp-heading">Selected Person</h2>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="details" type="button">Details &amp; Links</button>
+        <button class="tab-btn" data-tab="leads" type="button">Leads Inbox (<span id="leads-count">0</span>)</button>
+      </div>
+
+      <div id="tab-details">
+        <div class="two-col">
+          <div class="field"><label>First / Given Name</label><input id="f-first" type="text" /></div>
+          <div class="field"><label>Surname (Birth/Maiden)</label><input id="f-last" type="text" /></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Alternate / Married Name</label><input id="f-alt" type="text" placeholder="e.g. McKlemurry-Sparer" /></div>
+          <div class="field">
+            <label>Family Line</label>
+            <select id="f-line">
+              <option value="both">Core / Both Lines</option>
+              <option value="dad">Dad’s Line</option>
+              <option value="mom">McKlemurry Line</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Birth Date</label><input id="f-bdate" type="text" placeholder="e.g. 3 MAY 1996" /></div>
+          <div class="field"><label>Birth Place</label><input id="f-bplace" type="text" placeholder="City, State/Country" /></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Death Date</label><input id="f-ddate" type="text" placeholder="Leave blank if living" /></div>
+          <div class="field"><label>Death Place</label><input id="f-dplace" type="text" /></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Father</label><select id="f-father"></select></div>
+          <div class="field"><label>Mother</label><select id="f-mother"></select></div>
+        </div>
+        <div class="field"><label>Spouse / Partner</label><select id="f-spouse"></select></div>
+        <div class="field"><label>Sources &amp; Citations</label><textarea id="f-sources" placeholder="Census page, Find a Grave ID, county record URL…"></textarea></div>
+        <div class="field"><label>Research Notes</label><textarea id="f-notes" placeholder="Spelling variants, migration clues, open questions…"></textarea></div>
+        <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn btn-gold" id="btn-save-person" type="button">Save Changes</button>
+          <button class="btn" id="btn-del-person" type="button" style="color:#FCA5A5;border-color:rgba(248,113,113,0.4);">Delete Person</button>
+        </div>
+      </div>
+
+      <div id="tab-leads" style="display:none;">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Paste findings returned by Grok, Claude, or ChatGPT here with source citations and confidence ratings.</p>
+        <div class="field"><label>Finding / Lead Summary</label><textarea id="lead-text" placeholder="e.g. 1920 Census shows McElmurry household in…"></textarea></div>
+        <div class="two-col">
+          <div class="field"><label>Source Citation / URL</label><input id="lead-src" type="text" placeholder="FamilySearch / Chronicling America…" /></div>
+          <div class="field">
+            <label>Confidence</label>
+            <select id="lead-conf"><option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option></select>
+          </div>
+        </div>
+        <button class="btn btn-green" id="btn-add-lead" type="button" style="margin-bottom:10px;">+ Save Lead to Inbox</button>
+        <div id="leads-list"></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Bottom Free Sources + Ancestry Burst Queue -->
+  <section class="bottom-grid">
+    <div class="panel">
+      <h3>Free Genealogy Sources (No Paid Sub Needed)</h3>
+      <p style="font-size:12.5px;color:var(--muted);">Your AI “Dig Deeper” briefs target these free archives first:</p>
+      <div class="source-chips">
+        <a href="https://www.familysearch.org/" target="_blank" rel="noopener">FamilySearch</a>
+        <a href="https://www.findagrave.com/" target="_blank" rel="noopener">Find a Grave</a>
+        <a href="https://billiongraves.com/" target="_blank" rel="noopener">BillionGraves</a>
+        <a href="https://www.archives.gov/research/genealogy" target="_blank" rel="noopener">NARA</a>
+        <a href="https://chroniclingamerica.loc.gov/" target="_blank" rel="noopener">Chronicling America</a>
+        <a href="https://archive.org/" target="_blank" rel="noopener">Internet Archive</a>
+        <a href="https://books.google.com/" target="_blank" rel="noopener">Google Books</a>
+        <a href="https://www.usgenweb.org/" target="_blank" rel="noopener">USGenWeb</a>
+        <a href="https://www.freebmd.org.uk/" target="_blank" rel="noopener">FreeBMD</a>
+        <a href="https://www.freecen.org.uk/" target="_blank" rel="noopener">FreeCEN</a>
+      </div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;">
+        <strong>Smart Ancestry Tip:</strong> Many public libraries and FamilySearch Centers offer <strong>Ancestry Library Edition</strong> completely free on-site. Respect every archive’s Terms of Service—never scrape logged-in Ancestry pages or violate site access rules.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>Ancestry “Resubscribe Burst Queue”</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">When you hit a paywalled Ancestry record, queue it here. Once you have 10–15 items, subscribe for a single month, pull everything in one weekend sprint, and cancel.</p>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="burst-input" type="text" placeholder="e.g. 1930 Census image for McKlemurry branch…" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(5,12,23,0.8);color:var(--ivory);font-size:12.5px;" />
+        <button class="btn btn-gold" id="btn-add-burst" type="button">Queue</button>
+      </div>
+      <div id="burst-list"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Dig Deeper Modal -->
+<div class="modal-bg" id="dig-modal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <h2 id="dig-title" style="font-family:'Cinzel',serif;font-size:17px;color:var(--gold-light);">Dig Deeper Research Briefs</h2>
+      <button class="btn" id="btn-close-dig" type="button">Close</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Choose a platform to generate a copy-ready brief with surname spelling variants, date/place bounds, known relatives, and free-archive targets.</p>
+    <div class="tabs" id="dig-tabs">
+      <button class="tab-btn active" data-dig="grok" type="button">Grok</button>
+      <button class="tab-btn" data-dig="claude" type="button">Claude</button>
+      <button class="tab-btn" data-dig="chatgpt" type="button">ChatGPT Deep Research</button>
+      <button class="tab-btn" data-dig="bot" type="button">Weekly Grok Bot Routine</button>
+    </div>
+    <pre id="dig-output"></pre>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-gold" id="btn-copy-dig" type="button">Copy Brief</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const LS_KEY = "justin_family_tree_v1";
+  const DEFAULT_DATA = {
+    dadLineName: "Dad’s Line",
+    people: [
+      {
+        id: "p_brandon",
+        first: "Brandon",
+        last: "",
+        alt: "",
+        line: "dad",
+        bdate: "",
+        bplace: "",
+        ddate: "",
+        dplace: "",
+        fatherId: "",
+        motherId: "",
+        spouseId: "p_rebecca",
+        sources: "",
+        notes: "Justin’s father. Update surname once confirmed.",
+        leads: []
+      },
+      {
+        id: "p_rebecca",
+        first: "Rebecca",
+        last: "McKlemurry",
+        alt: "McKlemurry-Sparer",
+        line: "mom",
+        bdate: "",
+        bplace: "",
+        ddate: "",
+        dplace: "",
+        fatherId: "",
+        motherId: "",
+        spouseId: "p_brandon",
+        sources: "",
+        notes: "Maiden name McKlemurry used for genealogy; married name McKlemurry-Sparer. Search variants: McElmurry, McIlmurray, McClmurry.",
+        leads: []
+      },
+      {
+        id: "p_justin",
+        first: "Justin",
+        last: "",
+        alt: "",
+        line: "both",
+        bdate: "3 MAY 1996",
+        bplace: "",
+        ddate: "",
+        dplace: "",
+        fatherId: "p_brandon",
+        motherId: "p_rebecca",
+        spouseId: "",
+        sources: "",
+        notes: "Seed profile — born May 3, 1996. Add parents’ lines, grandparents, and verified archival sources as you discover them.",
+        leads: []
+      }
+    ],
+    burstQueue: [
+      "Check free Ancestry Library Edition at local public library before resubscribing",
+      "Queue any paywalled U.S. Census or vital-record images for McKlemurry / McElmurry variants"
+    ]
+  };
+
+  let data = loadData();
+  let selectedId = data.people[2]?.id || data.people[0]?.id;
+  let pan = { x: 0, y: 0, scale: 1 };
+
+  function loadData() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+      if (raw && Array.isArray(raw.people) && raw.people.length) return raw;
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+  function saveData() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function fullName(p) {
+    return ((p.first || "") + " " + (p.last || "")).trim() || "(Unnamed)";
+  }
+
+  /* Generation Layout Engine */
+  function computeGenerations() {
+    const gen = {};
+    data.people.forEach(p => { gen[p.id] = 0; });
+    for (let iter = 0; iter < 8; iter++) {
+      data.people.forEach(p => {
+        if (p.fatherId && gen[p.fatherId] !== undefined) gen[p.fatherId] = Math.min(gen[p.fatherId], gen[p.id] - 1);
+        if (p.motherId && gen[p.motherId] !== undefined) gen[p.motherId] = Math.min(gen[p.motherId], gen[p.id] - 1);
+        if (p.spouseId && gen[p.spouseId] !== undefined) {
+          const m = Math.min(gen[p.id], gen[p.spouseId]);
+          gen[p.id] = m; gen[p.spouseId] = m;
+        }
+      });
+    }
+    const minG = Math.min(...Object.values(gen));
+    Object.keys(gen).forEach(k => { gen[k] -= minG; });
+    return gen;
+  }
+
+  function renderTree() {
+    document.getElementById("dad-line-label").textContent = data.dadLineName || "Dad’s Line";
+    const svg = document.getElementById("tree-svg");
+    const gen = computeGenerations();
+    const byGen = {};
+    data.people.forEach(p => {
+      const g = gen[p.id] || 0;
+      if (!byGen[g]) byGen[g] = [];
+      byGen[g].push(p);
+    });
+
+    const cardW = 168, cardH = 68, gapX = 36, gapY = 115;
+    const pos = {};
+    Object.keys(byGen).map(Number).sort((a,b) => a-b).forEach(g => {
+      const row = byGen[g];
+      const totalW = row.length * cardW + (row.length - 1) * gapX;
+      const startX = 400 - totalW / 2;
+      row.forEach((p, idx) => {
+        pos[p.id] = { x: startX + idx * (cardW + gapX), y: 55 + g * gapY };
+      });
+    });
+
+    let inner = '<g id="tree-layer" transform="translate(' + pan.x + ',' + pan.y + ') scale(' + pan.scale + ')">';
+
+    // Spouse links
+    const drawnSpouse = new Set();
+    data.people.forEach(p => {
+      if (p.spouseId && pos[p.spouseId]) {
+        const key = [p.id, p.spouseId].sort().join(":");
+        if (!drawnSpouse.has(key)) {
+          drawnSpouse.add(key);
+          const a = pos[p.id], b = pos[p.spouseId];
+          inner += '<line x1="' + (a.x + cardW/2) + '" y1="' + (a.y + cardH/2) + '" x2="' + (b.x + cardW/2) + '" y2="' + (b.y + cardH/2) + '" stroke="#E2B96F" stroke-width="2" stroke-dasharray="4 4" opacity="0.7"/>';
+        }
+      }
+    });
+
+    // Parent-child links
+    data.people.forEach(p => {
+      const cp = pos[p.id];
+      [p.fatherId, p.motherId].forEach(pid => {
+        if (pid && pos[pid]) {
+          const pp = pos[pid];
+          const x1 = pp.x + cardW / 2, y1 = pp.y + cardH;
+          const x2 = cp.x + cardW / 2, y2 = cp.y;
+          const midY = (y1 + y2) / 2;
+          inner += '<path d="M' + x1 + ',' + y1 + ' C' + x1 + ',' + midY + ' ' + x2 + ',' + midY + ' ' + x2 + ',' + y2 + '" fill="none" stroke="#2EE6A6" stroke-width="2" opacity="0.75"/>';
+        }
+      });
+    });
+
+    // Person nodes
+    data.people.forEach(p => {
+      const { x, y } = pos[p.id];
+      const isSel = p.id === selectedId;
+      const stroke = isSel ? "#2EE6A6" : "#E2B96F";
+      const fill = isSel ? "#15324E" : "#0D1F37";
+      const esc = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const sub = p.bdate ? ("b. " + p.bdate) : (p.alt ? ("aka " + p.alt) : (p.line === "dad" ? data.dadLineName : p.line === "mom" ? "McKlemurry Line" : "Core"));
+      inner +=
+        '<g class="node" data-id="' + p.id + '" style="cursor:pointer;">' +
+          '<rect x="' + x + '" y="' + y + '" width="' + cardW + '" height="' + cardH + '" rx="12" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isSel ? "2.6" : "1.4") + '"/>' +
+          '<text x="' + (x + cardW/2) + '" y="' + (y + 28) + '" text-anchor="middle" fill="#FAF7F0" font-family="Cinzel, serif" font-size="13.5" font-weight="700">' + esc(fullName(p)) + '</text>' +
+          '<text x="' + (x + cardW/2) + '" y="' + (y + 47) + '" text-anchor="middle" fill="#F5DCA4" font-family="Inter, sans-serif" font-size="11">' + esc(sub.slice(0, 26)) + '</text>' +
+        '</g>';
+    });
+
+    inner += "</g>";
+    svg.innerHTML = inner;
+
+    svg.querySelectorAll(".node").forEach(n => {
+      n.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedId = n.getAttribute("data-id");
+        renderTree();
+        renderInspector();
+      });
+    });
+  }
+
+  function renderInspector() {
+    const p = data.people.find(x => x.id === selectedId) || data.people[0];
+    if (!p) return;
+    selectedId = p.id;
+    document.getElementById("insp-heading").textContent = fullName(p);
+    document.getElementById("f-first").value = p.first || "";
+    document.getElementById("f-last").value = p.last || "";
+    document.getElementById("f-alt").value = p.alt || "";
+    document.getElementById("f-line").value = p.line || "both";
+    document.getElementById("f-bdate").value = p.bdate || "";
+    document.getElementById("f-bplace").value = p.bplace || "";
+    document.getElementById("f-ddate").value = p.ddate || "";
+    document.getElementById("f-dplace").value = p.dplace || "";
+    document.getElementById("f-sources").value = p.sources || "";
+    document.getElementById("f-notes").value = p.notes || "";
+
+    ["f-father", "f-mother", "f-spouse"].forEach(selId => {
+      const sel = document.getElementById(selId);
+      sel.innerHTML = '<option value="">— None —</option>';
+      data.people.filter(o => o.id !== p.id).forEach(o => {
+        const opt = document.createElement("option");
+        opt.value = o.id;
+        opt.textContent = fullName(o);
+        sel.appendChild(opt);
+      });
+    });
+    document.getElementById("f-father").value = p.fatherId || "";
+    document.getElementById("f-mother").value = p.motherId || "";
+    document.getElementById("f-spouse").value = p.spouseId || "";
+
+    renderLeads(p);
+  }
+
+  function renderLeads(p) {
+    const leads = p.leads || [];
+    document.getElementById("leads-count").textContent = String(leads.length);
+    const list = document.getElementById("leads-list");
+    if (!leads.length) {
+      list.innerHTML = '<p style="font-size:12px;color:var(--muted);">No leads saved for ' + fullName(p) + ' yet. Use “Dig Deeper” to generate a research brief.</p>';
+      return;
+    }
+    list.innerHTML = "";
+    leads.forEach((ld, idx) => {
+      const card = document.createElement("div");
+      card.className = "lead-card";
+      card.innerHTML =
+        '<div style="margin-bottom:4px;"><span class="conf-pill conf-' + ld.conf + '">' + ld.conf + '</span><strong>' + (ld.src || "Unattributed") + '</strong></div>' +
+        '<div style="margin-bottom:6px;color:var(--ivory);">' + ld.text.replace(/</g,"&lt;") + '</div>' +
+        '<button type="button" class="inline-edit-btn" data-del-lead="' + idx + '">Remove</button>';
+      card.querySelector("[data-del-lead]").addEventListener("click", () => {
+        p.leads.splice(idx, 1); saveData(); renderLeads(p);
+      });
+      list.appendChild(card);
+    });
+  }
+
+  function renderBurst() {
+    const list = document.getElementById("burst-list");
+    list.innerHTML = "";
+    (data.burstQueue || []).forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "burst-item";
+      row.innerHTML = '<span>' + item.replace(/</g,"&lt;") + '</span><button class="inline-edit-btn" type="button">Done</button>';
+      row.querySelector("button").addEventListener("click", () => {
+        data.burstQueue.splice(idx, 1); saveData(); renderBurst();
+      });
+      list.appendChild(row);
+    });
+  }
+
+  /* Pan & Zoom on Viewport */
+  const vp = document.getElementById("tree-viewport");
+  let dragging = false, startX = 0, startY = 0;
+  vp.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".node") || e.target.closest(".tree-controls")) return;
+    dragging = true; startX = e.clientX - pan.x; startY = e.clientY - pan.y;
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    pan.x = e.clientX - startX; pan.y = e.clientY - startY;
+    renderTree();
+  });
+  window.addEventListener("pointerup", () => { dragging = false; });
+  vp.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
+    pan.scale = Math.max(0.45, Math.min(2.2, pan.scale * factor));
+    renderTree();
+  }, { passive: false });
+  document.getElementById("zoom-in").addEventListener("click", () => { pan.scale = Math.min(2.2, pan.scale * 1.18); renderTree(); });
+  document.getElementById("zoom-out").addEventListener("click", () => { pan.scale = Math.max(0.45, pan.scale * 0.85); renderTree(); });
+  document.getElementById("zoom-fit").addEventListener("click", () => { pan = { x: 0, y: 0, scale: 1 }; renderTree(); });
+
+  /* Inspector Tabs */
+  document.querySelectorAll(".inspector .tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".inspector .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      document.getElementById("tab-details").style.display = tab === "details" ? "" : "none";
+      document.getElementById("tab-leads").style.display = tab === "leads" ? "" : "none";
+    });
+  });
+
+  /* CRUD Handlers */
+  document.getElementById("btn-save-person").addEventListener("click", () => {
+    const p = data.people.find(x => x.id === selectedId);
+    if (!p) return;
+    p.first = document.getElementById("f-first").value.trim();
+    p.last = document.getElementById("f-last").value.trim();
+    p.alt = document.getElementById("f-alt").value.trim();
+    p.line = document.getElementById("f-line").value;
+    p.bdate = document.getElementById("f-bdate").value.trim();
+    p.bplace = document.getElementById("f-bplace").value.trim();
+    p.ddate = document.getElementById("f-ddate").value.trim();
+    p.dplace = document.getElementById("f-dplace").value.trim();
+    p.fatherId = document.getElementById("f-father").value;
+    p.motherId = document.getElementById("f-mother").value;
+    p.spouseId = document.getElementById("f-spouse").value;
+    p.sources = document.getElementById("f-sources").value.trim();
+    p.notes = document.getElementById("f-notes").value.trim();
+    saveData(); renderTree(); renderInspector();
+  });
+
+  document.getElementById("btn-add-person").addEventListener("click", () => {
+    const id = "p_" + Date.now();
+    data.people.push({ id, first: "New", last: "Relative", alt: "", line: "both", bdate: "", bplace: "", ddate: "", dplace: "", fatherId: "", motherId: "", spouseId: "", sources: "", notes: "", leads: [] });
+    selectedId = id;
+    saveData(); renderTree(); renderInspector();
+  });
+
+  document.getElementById("btn-del-person").addEventListener("click", () => {
+    if (data.people.length <= 1) return;
+    data.people = data.people.filter(x => x.id !== selectedId);
+    data.people.forEach(x => {
+      if (x.fatherId === selectedId) x.fatherId = "";
+      if (x.motherId === selectedId) x.motherId = "";
+      if (x.spouseId === selectedId) x.spouseId = "";
+    });
+    selectedId = data.people[0].id;
+    saveData(); renderTree(); renderInspector();
+  });
+
+  document.getElementById("btn-add-lead").addEventListener("click", () => {
+    const p = data.people.find(x => x.id === selectedId);
+    if (!p) return;
+    const text = document.getElementById("lead-text").value.trim();
+    if (!text) return;
+    if (!p.leads) p.leads = [];
+    p.leads.unshift({ text, src: document.getElementById("lead-src").value.trim(), conf: document.getElementById("lead-conf").value });
+    document.getElementById("lead-text").value = "";
+    document.getElementById("lead-src").value = "";
+    saveData(); renderLeads(p);
+  });
+
+  document.getElementById("btn-add-burst").addEventListener("click", () => {
+    const inp = document.getElementById("burst-input");
+    const v = inp.value.trim();
+    if (!v) return;
+    data.burstQueue.push(v); inp.value = ""; saveData(); renderBurst();
+  });
+
+  document.getElementById("rename-dad-line").addEventListener("click", () => {
+    const next = prompt("Enter paternal line label (e.g., Cole Line):", data.dadLineName || "Dad’s Line");
+    if (next && next.trim()) { data.dadLineName = next.trim(); saveData(); renderTree(); }
+  });
+
+  document.getElementById("btn-reset-tree").addEventListener("click", () => {
+    if (!confirm("Reset tree to the original seed (Justin, Brandon, Rebecca McKlemurry)?")) return;
+    data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    selectedId = data.people[2].id;
+    saveData(); renderTree(); renderInspector(); renderBurst();
+  });
+
+  /* Export JSON & Import JSON */
+  function downloadFile(name, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+  document.getElementById("btn-export-json").addEventListener("click", () => {
+    downloadFile("justin-family-tree.json", JSON.stringify(data, null, 2), "application/json");
+  });
+  document.getElementById("import-json-input").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (parsed && Array.isArray(parsed.people)) {
+          data = parsed; selectedId = data.people[0]?.id;
+          saveData(); renderTree(); renderInspector(); renderBurst();
+        }
+      } catch (err) { alert("Invalid JSON file."); }
+    };
+    reader.readAsText(file);
+  });
+
+  /* Export GEDCOM 5.5.1 */
+  document.getElementById("btn-export-ged").addEventListener("click", () => {
+    const lines = [
+      "0 HEAD",
+      "1 SOUR JUSTIN_TREE_APP",
+      "2 NAME Justin Family Tree Workbench",
+      "1 GEDC",
+      "2 VERS 5.5.1",
+      "2 FORM LINEAGE-LINKED",
+      "1 CHAR UTF-8"
+    ];
+    const idMap = {};
+    data.people.forEach((p, i) => { idMap[p.id] = "@I" + (i + 1) + "@"; });
+
+    // Build families
+    const fams = [];
+    const famKeyMap = {};
+    function getFam(fId, mId) {
+      const key = (fId || "") + "|" + (mId || "");
+      if (!famKeyMap[key]) {
+        const fid = "@F" + (fams.length + 1) + "@";
+        famKeyMap[key] = { id: fid, husb: fId || "", wife: mId || "", children: [] };
+        fams.push(famKeyMap[key]);
+      }
+      return famKeyMap[key];
+    }
+    data.people.forEach(p => {
+      if (p.fatherId || p.motherId) {
+        const fam = getFam(p.fatherId, p.motherId);
+        fam.children.push(p.id);
+      }
+    });
+
+    data.people.forEach(p => {
+      lines.push("0 " + idMap[p.id] + " INDI");
+      lines.push("1 NAME " + (p.first || "") + " /" + (p.last || "") + "/");
+      if (p.alt) lines.push("1 NAME " + (p.first || "") + " /" + p.alt + "/");
+      if (p.bdate || p.bplace) {
+        lines.push("1 BIRT");
+        if (p.bdate) lines.push("2 DATE " + p.bdate);
+        if (p.bplace) lines.push("2 PLAC " + p.bplace);
+      }
+      if (p.ddate || p.dplace) {
+        lines.push("1 DEAT");
+        if (p.ddate) lines.push("2 DATE " + p.ddate);
+        if (p.dplace) lines.push("2 PLAC " + p.dplace);
+      }
+      if (p.notes) lines.push("1 NOTE " + p.notes.replace(/\r?\n/g, " "));
+      if (p.sources) lines.push("1 NOTE SOURCES: " + p.sources.replace(/\r?\n/g, " "));
+    });
+
+    fams.forEach(f => {
+      lines.push("0 " + f.id + " FAM");
+      if (f.husb && idMap[f.husb]) lines.push("1 HUSB " + idMap[f.husb]);
+      if (f.wife && idMap[f.wife]) lines.push("1 WIFE " + idMap[f.wife]);
+      f.children.forEach(cid => { if (idMap[cid]) lines.push("1 CHIL " + idMap[cid]); });
+    });
+
+    lines.push("0 TRLR");
+    downloadFile("justin-family-tree.ged", lines.join("\r\n"), "text/plain");
+  });
+
+  /* Dig Deeper Modal Generator */
+  let digMode = "grok";
+  function buildDigBrief(p, mode) {
+    const name = fullName(p);
+    const variants = (p.last || "").toLowerCase().includes("mcklemurry") || p.line === "mom"
+      ? "McKlemurry, McElmurry, McIlmurray, McClmurry, MacElmurry"
+      : (p.last ? p.last + " (plus phonetic census variants)" : "Confirmed surname + phonetic variants");
+    const father = data.people.find(x => x.id === p.fatherId);
+    const mother = data.people.find(x => x.id === p.motherId);
+    const spouse = data.people.find(x => x.id === p.spouseId);
+    const rels = [
+      father ? "Father: " + fullName(father) : "",
+      mother ? "Mother: " + fullName(mother) : "",
+      spouse ? "Spouse: " + fullName(spouse) : ""
+    ].filter(Boolean).join(" | ") || "Add known relatives to narrow matches";
+
+    const freeSources = "FamilySearch, Find a Grave, BillionGraves, NARA, Chronicling America, Internet Archive, Google Books, USGenWeb, FreeBMD/FreeCEN, state archives, and county clerk records";
+
+    if (mode === "bot") {
+      return [
+        "NAME: Weekly Free-Archive Genealogy Digger — " + name,
+        "SCHEDULE: Weekly on Sundays at 8:00 AM ET",
+        "SUBJECT: " + name + (p.alt ? " (alt: " + p.alt + ")" : ""),
+        "VARIANTS: " + variants,
+        "DATES/PLACES: Born " + (p.bdate || "[unknown]") + " " + (p.bplace || "") + " | Died " + (p.ddate || "[living/unknown]"),
+        "KNOWN RELATIVES: " + rels,
+        "",
+        "INSTRUCTIONS:",
+        "1. Search ONLY free, public, ToS-compliant genealogy archives: " + freeSources + ".",
+        "2. Do NOT attempt to scrape paywalled or logged-in Ancestry pages. If an Ancestry-only record appears via public index, add it to a 'Resubscribe Burst Queue' note.",
+        "3. Return delta-only new leads since last week: exact record title, date, place, full source citation/URL, confidence rating (High/Medium/Low), and 2 concrete next-step queries."
+      ].join("\n");
+    }
+
+    const intro = mode === "grok"
+      ? "Act as a professional archival genealogist using live web search."
+      : mode === "claude"
+      ? "Act as a rigorous genealogical analyst following the Genealogical Proof Standard (GPS)."
+      : "Run a Deep Research pass as a professional archival genealogist.";
+
+    return [
+      intro,
+      "",
+      "TARGET PERSON: " + name + (p.alt ? " (alternate/married name: " + p.alt + ")" : ""),
+      "SURNAME VARIANTS TO SEARCH: " + variants,
+      "BIRTH: " + (p.bdate || "[unknown]") + (p.bplace ? " in " + p.bplace : ""),
+      "DEATH: " + (p.ddate || "[living or unknown]") + (p.dplace ? " in " + p.dplace : ""),
+      "KNOWN RELATIVES: " + rels,
+      "EXISTING NOTES: " + (p.notes || "None"),
+      "",
+      "SEARCH SCOPE (FREE SOURCES ONLY):",
+      "- Prioritize: " + freeSources + ".",
+      "- Respect all site Terms of Service (do not scrape paywalled/logged-in sites).",
+      "",
+      "DELIVERABLE:",
+      "1. Verified candidate records with exact citations, URLs, and High/Medium/Low confidence.",
+      "2. Explain any spelling or date discrepancies explicitly instead of guessing.",
+      "3. Give me 3 copy-ready search queries I can run manually in FamilySearch / Chronicling America, plus any paywalled records worth adding to my 1-month Ancestry Burst Queue."
+    ].join("\n");
+  }
+
+  function openDigModal() {
+    const p = data.people.find(x => x.id === selectedId) || data.people[0];
+    document.getElementById("dig-title").textContent = "Dig Deeper: " + fullName(p);
+    document.getElementById("dig-output").textContent = buildDigBrief(p, digMode);
+    document.getElementById("dig-modal").classList.add("open");
+  }
+  document.getElementById("btn-dig-deeper").addEventListener("click", openDigModal);
+  document.getElementById("btn-close-dig").addEventListener("click", () => document.getElementById("dig-modal").classList.remove("open"));
+  document.querySelectorAll("#dig-tabs .tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#dig-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      digMode = btn.dataset.dig;
+      openDigModal();
+    });
+  });
+  document.getElementById("btn-copy-dig").addEventListener("click", () => {
+    navigator.clipboard?.writeText(document.getElementById("dig-output").textContent).then(() => {
+      const b = document.getElementById("btn-copy-dig");
+      b.textContent = "Copied!";
+      setTimeout(() => { b.textContent = "Copy Brief"; }, 1800);
+    }).catch(() => {});
+  });
+
+  renderTree();
+  renderInspector();
+  renderBurst();
+})();
+</script>
+</body>
+</html>

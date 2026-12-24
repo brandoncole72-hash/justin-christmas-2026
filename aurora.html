@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Northern Lights 2027–28: Dad, Justin &amp; Dylan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-deep: #050C17;
+    --sky-card: #0B192C;
+    --sky-card-2: #10233C;
+    --aurora-green: #2EE6A6;
+    --aurora-teal: #18B8C7;
+    --aurora-violet: #8B5CF6;
+    --gold: #E2B96F;
+    --gold-light: #F5DCA4;
+    --ivory: #FAF7F0;
+    --muted: rgba(250, 247, 240, 0.72);
+    --border: rgba(226, 185, 111, 0.28);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% -10%, rgba(46,230,166,0.16), transparent 55%),
+                radial-gradient(ellipse at 85% 5%, rgba(139,92,246,0.14), transparent 45%),
+                var(--sky-deep);
+    color: var(--ivory);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 56px;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(5, 12, 23, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { font-family: 'Cinzel', serif; font-size: 13.5px; color: var(--gold-light); letter-spacing: 0.06em; }
+  .nav-links { display: flex; gap: 12px; flex-wrap: wrap; }
+  .nav-links a { color: var(--ivory); text-decoration: none; font-size: 12.5px; font-weight: 600; opacity: 0.85; }
+  .nav-links a:hover { color: var(--aurora-green); opacity: 1; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+
+  .hero {
+    background: linear-gradient(155deg, rgba(16, 35, 60, 0.92), rgba(7, 17, 32, 0.96));
+    border: 1.5px solid var(--gold);
+    border-radius: 18px;
+    padding: 26px 20px;
+    text-align: center;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.45), 0 0 36px rgba(46,230,166,0.12);
+    margin-bottom: 20px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: rgba(46, 230, 166, 0.14); border: 1px solid rgba(46, 230, 166, 0.4);
+    color: var(--aurora-green); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(1.85rem, 6vw, 2.75rem);
+    line-height: 1.12; color: var(--gold-light);
+    margin-bottom: 10px; text-wrap: balance;
+  }
+  .hero p { max-width: 58ch; margin: 0 auto; font-size: 14.5px; color: var(--muted); text-wrap: balance; }
+
+  .panel {
+    background: var(--sky-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-bottom: 18px;
+  }
+  .panel h2 {
+    font-family: 'Cinzel', serif; font-size: 16.5px; color: var(--gold-light);
+    margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .panel-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+  /* Windows table */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 580px; }
+  th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid rgba(226,185,111,0.16); vertical-align: top; }
+  th { color: var(--gold-light); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .win-pick { background: rgba(46, 230, 166, 0.08); }
+  .cd-pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    background: rgba(226,185,111,0.16); color: var(--gold-light); font-weight: 700; font-size: 11.5px; white-space: nowrap;
+  }
+
+  .callout {
+    background: rgba(226,185,111,0.08); border-left: 3px solid var(--gold);
+    border-radius: 8px; padding: 11px 13px; font-size: 13px; color: var(--ivory); margin-top: 12px;
+  }
+  .factors-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+  .factor-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(226,185,111,0.18); border-radius: 10px; padding: 10px 12px; }
+  .factor-card h3 { font-size: 12.5px; color: var(--aurora-green); margin-bottom: 4px; }
+  .factor-card p { font-size: 12px; color: var(--muted); }
+
+  /* Destination cards */
+  .dest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .dest-card {
+    background: var(--sky-card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .dest-card h3 { font-family: 'Cinzel', serif; font-size: 15px; color: var(--gold-light); }
+  .dest-price { font-size: 13.5px; font-weight: 700; color: var(--aurora-green); }
+  .dest-meta { font-size: 12px; color: var(--muted); }
+
+  /* Live NOAA Panel */
+  .kp-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .kp-stat { background: rgba(5,12,23,0.65); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+  .kp-val { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 700; color: var(--aurora-green); }
+  .kp-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+  .kp-bars { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; margin-top: 8px; }
+  .kp-bar-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 6px; text-align: center; font-size: 11px; }
+  .kp-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .outlook-box {
+    max-height: 180px; overflow-y: auto; background: rgba(5,12,23,0.75);
+    border: 1px solid rgba(226,185,111,0.2); border-radius: 10px; padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #D8E6F5; white-space: pre;
+  }
+
+  /* Checklist + Notes */
+  .chk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .chk-item {
+    display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px;
+    border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(226,185,111,0.18); cursor: pointer; font-size: 13px;
+  }
+  .chk-item input { margin-top: 3px; accent-color: var(--aurora-green); width: 16px; height: 16px; flex-shrink: 0; }
+  .chk-item.checked { background: rgba(46,230,166,0.09); border-color: rgba(46,230,166,0.4); text-decoration: line-through; color: var(--muted); }
+  textarea.notes-box {
+    width: 100%; min-height: 100px; padding: 11px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: rgba(5,12,23,0.75); color: var(--ivory);
+    font-family: 'Inter', sans-serif; font-size: 13.5px; resize: vertical;
+  }
+
+  /* Code / Prompt block */
+  .prompt-block {
+    background: #060E1A; border: 1px solid var(--border); border-radius: 12px; padding: 12px; position: relative;
+  }
+  .prompt-block pre {
+    white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; color: #E2EEF9; line-height: 1.5;
+  }
+  .copy-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--gold);
+    background: rgba(226,185,111,0.14); color: var(--gold-light); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(226,185,111,0.28); }
+  a.ext { color: var(--aurora-green); text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">Northern Lights 2027–28 Tracker</div>
+  <nav class="nav-links">
+    <a href="index.html">Christmas Card</a>
+    <a href="playbook.html">AI Playbook</a>
+    <a href="tree.html">Family Tree</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="badge">#1 on Dad’s Bucket List</div>
+    <h1>Our Goal: You, Me, and Dylan Under the Northern Lights in 2027 or 2028</h1>
+    <p>Snow, dark Arctic skies, and the aurora overhead—shared together. Pick our window, compare destinations, watch live NOAA space weather, and queue our Grok Bot fare &amp; aurora watcher.</p>
+  </section>
+
+  <!-- 1. Target Windows -->
+  <section class="panel">
+    <h2>Target New-Moon Windows (UTC) <span style="font-size:11.5px;color:var(--aurora-green);font-family:Inter,sans-serif;">Live Countdowns</span></h2>
+    <p class="panel-sub">Centered around new moons for maximum darkness, deep winter snow, and avoiding peak holiday pricing.</p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Window</th><th>New Moon (UTC)</th><th>Countdown</th><th>Why It Works</th></tr>
+        </thead>
+        <tbody id="windows-tbody"></tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>Dates to skip:</strong> Early March 2027 (Dad’s Las Vegas trip) and late December / Christmas–New Year (peak holiday flight &amp; glass-igloo surge pricing).
+    </div>
+    <div class="factors-grid">
+      <div class="factor-card"><h3>New Moon Darkness</h3><p>A dark sky lets faint green and violet curtains stand out instead of getting washed out by moonlight.</p></div>
+      <div class="factor-card"><h3>Snow + Long Nights</h3><p>Late Nov through Feb delivers deep Arctic snowpack, long viewing nights, and full winter excursions.</p></div>
+      <div class="factor-card"><h3>Equinox &amp; Solar Cycle 25</h3><p>Geomagnetic activity gets a boost near the spring equinox, and Solar Cycle 25’s declining phase still triggers strong coronal-hole storms.</p></div>
+      <div class="factor-card"><h3>Forecast Horizon</h3><p>NOAA’s 27-day solar-rotation outlook gives rough storm windows ~3–4 weeks out; reliable Kp forecasts lock in ~3 days ahead.</p></div>
+    </div>
+  </section>
+
+  <!-- 2. Destination Comparison -->
+  <section class="panel">
+    <h2>Destination Comparison (Snow + Aurora)</h2>
+    <p class="panel-sub">Planning estimates from 2026–27 travel guides (including rough flight estimates from Tampa, TPA). These are planning ranges, <strong>not live quotes</strong>.</p>
+    <div class="dest-grid">
+      <article class="dest-card">
+        <h3>Fairbanks, Alaska</h3>
+        <div class="dest-price">~$2,000–$3,500 pp · $6k–$10.5k for 3</div>
+        <div class="dest-meta"><strong>Passport:</strong> Not required (U.S. domestic)</div>
+        <div class="dest-meta"><strong>Highlights:</strong> Under the auroral oval, reliable dry cold &amp; clear interior skies, Chena Hot Springs aurora night (~$240–$275 pp).</div>
+      </article>
+      <article class="dest-card">
+        <h3>Iceland</h3>
+        <div class="dest-price">~$2,000–$3,500 pp · $6k–$10.5k for 3</div>
+        <div class="dest-meta"><strong>Passport:</strong> Required</div>
+        <div class="dest-meta"><strong>Highlights:</strong> Cheapest transatlantic flights from Florida, dramatic glaciers &amp; waterfalls; snow is less guaranteed near Reykjavik (head north/east for snow).</div>
+      </article>
+      <article class="dest-card">
+        <h3>Tromsø, Norway</h3>
+        <div class="dest-price">~$3,500–$5,500 pp · $10.5k–$16.5k for 3</div>
+        <div class="dest-meta"><strong>Passport:</strong> Required</div>
+        <div class="dest-meta"><strong>Highlights:</strong> Arctic fjords, reindeer &amp; husky camps, small-group aurora minibus chases (~$170–$240 pp) that drive inland to clear skies.</div>
+      </article>
+      <article class="dest-card">
+        <h3>Finnish Lapland</h3>
+        <div class="dest-price">~$3,500–$5,500 pp · $10.5k–$16.5k for 3</div>
+        <div class="dest-meta"><strong>Passport:</strong> Required</div>
+        <div class="dest-meta"><strong>Highlights:</strong> Rovaniemi / Saariselkä glass igloos, husky sledding, deep fairy-tale snow. Book glass igloos 9–12 months ahead.</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. Live NOAA SWPC Data Panel -->
+  <section class="panel">
+    <h2>Live Space Weather (NOAA SWPC) <button class="copy-btn" id="refresh-noaa" type="button">Refresh Live Data</button></h2>
+    <p class="panel-sub" id="noaa-status">Fetching live planetary Kp forecast &amp; 27-day solar outlook from NOAA SWPC…</p>
+    <div class="kp-row">
+      <div class="kp-stat"><div class="kp-val" id="kp-now">—</div><div class="kp-lbl">Latest Observed Kp</div></div>
+      <div class="kp-stat"><div class="kp-val" id="kp-max3">—</div><div class="kp-lbl">Next 3-Day Peak Kp</div></div>
+      <div class="kp-stat"><div class="kp-val" id="kp-verdict">—</div><div class="kp-lbl">Arctic Viewing Signal</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--gold-light);font-weight:600;margin-bottom:4px;">3-Hour Kp Forecast (Next 3 Days, UTC)</div>
+    <div class="kp-bars" id="kp-bars"></div>
+    <div style="font-size:12px;color:var(--gold-light);font-weight:600;margin:14px 0 6px;">NOAA 27-Day Space Weather Outlook</div>
+    <div class="outlook-box" id="outlook-box">Loading 27-day outlook…</div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px;">
+      Official live maps &amp; short-term oval: <a class="ext" href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" target="_blank" rel="noopener">NOAA 30-Minute Aurora Forecast</a> ·
+      <a class="ext" href="https://en.vedur.is/weather/forecasts/aurora/" target="_blank" rel="noopener">Icelandic Met Office (Vedur.is)</a>
+    </p>
+  </section>
+
+  <!-- 4. Planning Checklist + Notes -->
+  <section class="panel">
+    <h2>Trip Planning Checklist <span style="font-size:12px;color:var(--aurora-green);font-family:Inter,sans-serif;" id="chk-count">0 / 9 Done</span></h2>
+    <p class="panel-sub">Saved locally in your browser so you can track progress as we plan after the holidays.</p>
+    <div class="chk-grid" id="chk-grid"></div>
+    <label for="talk-notes" style="display:block;font-size:12.5px;color:var(--gold-light);font-weight:600;margin-bottom:6px;">Notes for Our After-Holidays Talk</label>
+    <textarea class="notes-box" id="talk-notes" placeholder="Top destination votes, must-do excursions (husky sledding, glass igloo, hot springs), dates that work best with USF graduation and Dylan’s schedule…"></textarea>
+  </section>
+
+  <!-- 5. Grok Bot Routine Spec -->
+  <section class="panel">
+    <h2>Grok Bot Routine: Fare + Aurora Watcher <button class="copy-btn" id="copy-bot-btn" type="button">Copy Routine</button></h2>
+    <p class="panel-sub">Paste into a scheduled Grok Bot to monitor Tampa (TPA) fares and kick in NOAA 27-day storm alerts 30 days before our chosen window.</p>
+    <div class="prompt-block">
+      <pre id="bot-spec">NAME: Northern Lights 2027-28 Trip Watcher (Dad, Justin &amp; Dylan)
+SCHEDULE: Weekly on Mondays at 9:00 AM ET (switch to Daily 30 days before our chosen window)
+GOAL: Track flight deals for 3 travelers from Tampa (TPA) or Orlando (MCO) to our shortlisted aurora destinations and monitor NOAA SWPC solar forecasts when our window is within 27 days.
+
+TARGETS:
+- Destinations: Fairbanks (FAI), Reykjavik (KEF), Tromsø (TOS), Rovaniemi/Ivalo (RVN/IVL)
+- Target Windows: Nov 23–Dec 3 2027 | Jan 21–31 2028 | Feb 20–Mar 1 2028 (Skip early March 2027 and Christmas/New Year)
+
+INSTRUCTIONS:
+1. Search current round-trip economy &amp; premium-economy fare trends from TPA/MCO for our active window(s). Report only real price drops or new non-stop/1-stop deals compared to last week (delta-only).
+2. If within 9–12 months of departure, flag opening dates for Finnish Lapland glass igloos or Tromsø/Fairbanks aurora lodges.
+3. Once within 30 days of our departure date, pull the NOAA SWPC 27-day outlook and 3-day Kp forecast, highlighting nights with predicted Kp >= 4 and clear-sky weather outlook.
+4. Keep the brief under 150 words with direct booking/source links. Never fabricate prices.</pre>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  /* 1. Target Windows + Live Countdowns */
+  const WINDOWS = [
+    { label: "Jan 31 – Feb 10, 2027", moon: "Feb 6, 2027", start: "2027-01-31T00:00:00Z", note: "Soonest option; tight booking window", pick: "" },
+    { label: "Nov 23 – Dec 3, 2027", moon: "Nov 28, 2027", start: "2027-11-23T00:00:00Z", note: "⭐ Before holiday price spike; early winter snow", pick: "star" },
+    { label: "Jan 21 – Jan 31, 2028", moon: "Jan 26, 2028", start: "2028-01-21T00:00:00Z", note: "⭐ Coldest, clearest skies; post-holiday rates", pick: "star" },
+    { label: "Feb 20 – Mar 1, 2028", moon: "Feb 25, 2028", start: "2028-02-20T00:00:00Z", note: "⭐⭐ Top pick: deep snow + near-equinox geomagnetic boost", pick: "top" }
+  ];
+  const tbody = document.getElementById("windows-tbody");
+  const now = Date.now();
+  WINDOWS.forEach(w => {
+    const days = Math.ceil((new Date(w.start).getTime() - now) / 86400000);
+    const cd = days > 0 ? (days + " days away") : "Active / Passed";
+    const tr = document.createElement("tr");
+    if (w.pick === "top") tr.className = "win-pick";
+    tr.innerHTML =
+      "<td><strong>" + w.label + "</strong></td>" +
+      "<td>" + w.moon + "</td>" +
+      '<td><span class="cd-pill">' + cd + "</span></td>" +
+      "<td>" + w.note + "</td>";
+    tbody.appendChild(tr);
+  });
+
+  /* 2. Live NOAA SWPC Fetch */
+  function kpColor(v) {
+    if (v >= 5) return "#FF8000";
+    if (v >= 4) return "#FACC15";
+    if (v >= 3) return "#2EE6A6";
+    return "#60A5FA";
+  }
+
+  async function loadNoaa() {
+    const status = document.getElementById("noaa-status");
+    const bars = document.getElementById("kp-bars");
+    const outBox = document.getElementById("outlook-box");
+    status.textContent = "Fetching live planetary Kp forecast & 27-day outlook from NOAA SWPC…";
+
+    try {
+      const [kpR, outR] = await Promise.all([
+        fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json"),
+        fetch("https://services.swpc.noaa.gov/text/27-day-outlook.txt")
+      ]);
+      if (!kpR.ok) throw new Error("NOAA Kp HTTP " + kpR.status);
+      const raw = await kpR.json();
+
+      // Normalize both object-array and legacy row-array formats
+      let rows = [];
+      if (Array.isArray(raw) && raw.length > 0) {
+        if (Array.isArray(raw[0])) {
+          rows = raw.slice(1).map(r => ({ time_tag: r[0], kp: parseFloat(r[1]), observed: r[2] }));
+        } else {
+          rows = raw.map(r => ({ time_tag: r.time_tag, kp: parseFloat(r.kp), observed: r.observed }));
+        }
+      }
+
+      const obs = rows.filter(r => r.observed === "observed");
+      const pred = rows.filter(r => r.observed !== "observed").slice(0, 24);
+      const latest = obs.length ? obs[obs.length - 1] : rows[0];
+      const peak3 = pred.length ? Math.max(...pred.map(r => r.kp || 0)) : (latest ? latest.kp : 0);
+
+      document.getElementById("kp-now").textContent = latest ? latest.kp.toFixed(1) : "—";
+      document.getElementById("kp-max3").textContent = peak3 ? peak3.toFixed(1) : "—";
+      document.getElementById("kp-verdict").textContent = peak3 >= 5 ? "Storm (G1+)" : peak3 >= 3.5 ? "Active" : "Quiet";
+
+      bars.innerHTML = "";
+      pred.slice(0, 16).forEach(r => {
+        const dt = String(r.time_tag || "").slice(5, 16).replace("T", " ");
+        const el = document.createElement("div");
+        el.className = "kp-bar-item";
+        el.innerHTML = '<div style="opacity:0.75;font-size:10px;">' + dt + '</div><div style="font-weight:700;margin-top:2px;"><span class="kp-dot" style="background:' + kpColor(r.kp) + '"></span>Kp ' + r.kp.toFixed(1) + '</div>';
+        bars.appendChild(el);
+      });
+
+      if (outR.ok) {
+        const txt = await outR.text();
+        const lines = txt.split(/\r?\n/).filter(l => l.startsWith(":Issued:") || /^20\d\d\s/.test(l));
+        outBox.textContent = "UTC Date      Flux   A-Idx  Max Kp\n" + lines.join("\n");
+      } else {
+        outBox.textContent = "27-day outlook unavailable right now. Check swpc.noaa.gov directly.";
+      }
+      status.textContent = "Live NOAA SWPC feed updated (" + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ").";
+    } catch (err) {
+      status.innerHTML = 'Live NOAA fetch paused or blocked in this browser. View directly at <a class="ext" href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" target="_blank" rel="noopener">NOAA SWPC Aurora Forecast</a>.';
+      outBox.textContent = "Could not load 27-day outlook live (" + String(err.message || err) + "). Open https://services.swpc.noaa.gov/text/27-day-outlook.txt directly.";
+    }
+  }
+  document.getElementById("refresh-noaa").addEventListener("click", loadNoaa);
+  loadNoaa();
+
+  /* 3. Planning Checklist + Notes (localStorage) */
+  const CHECK_ITEMS = [
+    "Passports valid 6+ months past return (or pick Fairbanks, AK)",
+    "Pick top destination (Lapland / Tromsø / Fairbanks / Iceland)",
+    "Lock target new-moon window (2027 or 2028)",
+    "Set group budget range for 3 travelers",
+    "Track & book flights from Tampa (TPA) / Orlando (MCO)",
+    "Reserve lodging / glass igloo (9–12 mo ahead for Lapland)",
+    "Book tours (aurora chase, husky sledding, hot springs)",
+    "Cold-weather layers (merino base, insulated boots, hand warmers)",
+    "Camera settings ready (tripod, f/2.8 or faster, ISO 1600–3200, 4–10s)"
+  ];
+  const LS_CHK = "aurora_2027_checklist_v1";
+  const LS_NOTES = "aurora_2027_notes_v1";
+  let checked = {};
+  try { checked = JSON.parse(localStorage.getItem(LS_CHK) || "{}"); } catch (e) {}
+
+  const chkGrid = document.getElementById("chk-grid");
+  function renderChecks() {
+    chkGrid.innerHTML = "";
+    let doneCount = 0;
+    CHECK_ITEMS.forEach((label, i) => {
+      const isDone = Boolean(checked[i]);
+      if (isDone) doneCount++;
+      const wrap = document.createElement("label");
+      wrap.className = "chk-item" + (isDone ? " checked" : "");
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = isDone;
+      cb.addEventListener("change", () => {
+        checked[i] = cb.checked;
+        try { localStorage.setItem(LS_CHK, JSON.stringify(checked)); } catch (e) {}
+        renderChecks();
+      });
+      wrap.appendChild(cb);
+      const sp = document.createElement("span");
+      sp.textContent = label;
+      wrap.appendChild(sp);
+      chkGrid.appendChild(wrap);
+    });
+    document.getElementById("chk-count").textContent = doneCount + " / " + CHECK_ITEMS.length + " Done";
+  }
+  renderChecks();
+
+  const notesEl = document.getElementById("talk-notes");
+  try { notesEl.value = localStorage.getItem(LS_NOTES) || ""; } catch (e) {}
+  notesEl.addEventListener("input", () => {
+    try { localStorage.setItem(LS_NOTES, notesEl.value); } catch (e) {}
+  });
+
+  /* 4. Copy Bot Routine */
+  document.getElementById("copy-bot-btn").addEventListener("click", () => {
+    const text = document.getElementById("bot-spec").textContent;
+    navigator.clipboard?.writeText(text).then(() => {
+      const b = document.getElementById("copy-bot-btn");
+      b.textContent = "Copied!";
+      setTimeout(() => { b.textContent = "Copy Routine"; }, 1800);
+    }).catch(() => {});
+  });
+})();
+</script>
+</body>
+</html>

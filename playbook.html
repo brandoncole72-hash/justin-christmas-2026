@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Justin’s AI Power Playbook — Edition 42</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky-deep: #060E1B;
+    --sky-mid: #0D1E35;
+    --aurora-green: #149E73;
+    --aurora-bright: #2EE6A6;
+    --gold: #C99A45;
+    --gold-light: #F3D79B;
+    --ivory: #FAF8F3;
+    --surface: #FFFFFF;
+    --surface-soft: #F3EFE6;
+    --ink: #17202E;
+    --ink-soft: #485468;
+    --border: rgba(13, 30, 53, 0.13);
+    --code-bg: #0B1626;
+    --code-ink: #E6F0FA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--ivory);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hero {
+    background:
+      radial-gradient(ellipse at 25% 0%, rgba(46,230,166,0.22), transparent 55%),
+      radial-gradient(ellipse at 85% 10%, rgba(139,92,246,0.18), transparent 50%),
+      linear-gradient(165deg, #060E1B 0%, #0D1E35 100%);
+    color: #FAF7F0;
+    padding: 36px 18px 30px;
+    border-bottom: 2px solid var(--gold);
+  }
+  .hero-inner { max-width: 1020px; margin: 0 auto; }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill-42 {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+    background: rgba(46,230,166,0.14); border: 1px solid rgba(46,230,166,0.42);
+    color: var(--aurora-bright); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .top-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .top-links a {
+    padding: 6px 11px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 600;
+    color: var(--gold-light); border: 1px solid rgba(226,185,111,0.38); background: rgba(255,255,255,0.05);
+  }
+  .top-links a:hover { background: rgba(226,185,111,0.18); }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700;
+    font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 1.08; color: #FAF7F0; margin-bottom: 10px;
+  }
+  .hero h1 span { color: var(--gold-light); }
+  .hero p { max-width: 68ch; font-size: 15px; color: rgba(250,247,240,0.86); }
+
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(250, 248, 243, 0.96); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+  }
+  .sticky-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .search-row { display: flex; gap: 8px; align-items: center; }
+  .search-row input {
+    flex: 1; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(13,30,53,0.2);
+    background: #FFF; font-size: 13.5px; color: var(--ink);
+  }
+  .search-count { font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+  .nav-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .nav-pills a {
+    flex-shrink: 0; padding: 5px 10px; border-radius: 999px; text-decoration: none;
+    font-size: 12px; font-weight: 600; color: var(--sky-mid);
+    background: var(--surface-soft); border: 1px solid var(--border);
+  }
+  .nav-pills a:hover { background: var(--sky-mid); color: var(--gold-light); }
+
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 22px 16px 64px; }
+  section.pb-sec { margin-bottom: 34px; scroll-margin-top: 118px; }
+  .sec-kicker { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--aurora-green); font-weight: 700; margin-bottom: 4px; }
+  section.pb-sec h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.65rem, 4.5vw, 2.2rem);
+    color: var(--sky-deep); line-height: 1.15; margin-bottom: 8px;
+    border-bottom: 2px solid rgba(201,154,69,0.35); padding-bottom: 6px;
+  }
+  .sec-intro { font-size: 14.5px; color: var(--ink-soft); margin-bottom: 14px; max-width: 74ch; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 740px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; box-shadow: 0 2px 10px rgba(6,14,27,0.04); margin-bottom: 14px;
+  }
+  .grid-2 .card { margin-bottom: 0; }
+  .card h3 { font-size: 15.5px; color: var(--sky-deep); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .card p, .card li { font-size: 13.8px; color: var(--ink-soft); }
+  .card ul, .card ol { padding-left: 19px; margin-top: 6px; }
+  .card li { margin-bottom: 4px; }
+  .tag {
+    display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 2px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--sky-mid); border: 1px solid var(--border);
+  }
+  .tag-home { background: rgba(20,158,115,0.12); color: #0E7253; border-color: rgba(20,158,115,0.3); }
+  .tag-warn { background: rgba(185,28,28,0.09); color: #991B1B; border-color: rgba(185,28,28,0.25); }
+
+  .callout {
+    background: #FBF6EA; border-left: 4px solid var(--gold); border-radius: 10px;
+    padding: 12px 14px; font-size: 13.8px; color: var(--ink); margin-bottom: 14px;
+  }
+  .callout-opsec {
+    background: #FEF2F2; border-left: 4px solid #B91C1C; border-radius: 10px;
+    padding: 12px 14px; font-size: 13.8px; color: #7F1D1D; margin-bottom: 14px;
+  }
+
+  .copy-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; margin-bottom: 14px;
+  }
+  .copy-head {
+    background: #0D1E35; color: var(--gold-light); padding: 9px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 12.5px; font-weight: 600;
+  }
+  .paste-where { font-size: 11.5px; color: rgba(250,247,240,0.75); font-weight: 500; }
+  .copy-btn {
+    padding: 5px 11px; border-radius: 7px; border: 1px solid var(--gold);
+    background: rgba(226,185,111,0.16); color: var(--gold-light); font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--gold); color: #060E1B; }
+  .copy-body {
+    background: var(--code-bg); color: var(--code-ink); padding: 13px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.2px; line-height: 1.52; white-space: pre-wrap; word-break: break-word;
+    overflow-x: auto;
+  }
+
+  .table-wrap { overflow-x: auto; margin-bottom: 14px; border-radius: 12px; border: 1px solid var(--border); background: #FFF; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.2px; min-width: 560px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #0D1E35; color: var(--gold-light); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em; }
+  .green-flag { color: #0E7253; font-weight: 600; }
+  .red-flag { color: #B91C1C; font-weight: 600; }
+
+  .hidden-by-search { display: none !important; }
+  .app-cta {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px;
+    background: #0D1E35; color: var(--gold-light); text-decoration: none; font-weight: 700; font-size: 13px; margin-top: 8px;
+  }
+  .app-cta:hover { background: #163054; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <span class="pill-42">Don’t Panic · Edition 42</span>
+      <nav class="top-links">
+        <a href="index.html">← Christmas Card</a>
+        <a href="tree.html">Family Tree App</a>
+        <a href="aurora.html">Aurora 2027–28 Tracker</a>
+      </nav>
+    </div>
+    <h1>Justin’s AI <span>Power Playbook</span></h1>
+    <p>The whole family uses AI now because it is expanding what one person can build, research, and automate faster than ever. You are already past the basics—so this playbook skips beginner fluff and hands you high-leverage workflows across Claude, ChatGPT, Codex, and Grok for your scraper, your USF intelligence master’s &amp; career, sports modeling, collecting, 3D printing, genealogy, and our Northern Lights 2027–28 trip.</p>
+  </div>
+</header>
+
+<div class="sticky-bar">
+  <div class="sticky-inner">
+    <div class="search-row">
+      <input id="pb-search" type="search" placeholder="Filter playbook (e.g. CLAUDE.md, Playwright, Kelly, SF-86, gas mask, OpenSCAD, McKlemurry, Lapland)…" />
+      <span class="search-count" id="search-count">All sections</span>
+    </div>
+    <nav class="nav-pills" aria-label="Playbook Sections">
+      <a href="#operating">Operating Rules</a>
+      <a href="#daily-rules">Plug-In Rules</a>
+      <a href="#try-grok">Why Try Grok</a>
+      <a href="#six-tools">Six Playbooks</a>
+      <a href="#scraping">Genius Scraping</a>
+      <a href="#product">Scraper → Product</a>
+      <a href="#intel-career">Intel Career</a>
+      <a href="#betting">Sports Analytics</a>
+      <a href="#collector">Gas Masks &amp; History</a>
+      <a href="#maker">3D Print &amp; PC</a>
+      <a href="#genealogy">Genealogy</a>
+      <a href="#travel">Aurora 2027–28</a>
+      <a href="#legit">What’s Legit</a>
+      <a href="#quickstart">42-Min Start</a>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- 1. MULTI-PLATFORM OPERATING RULES -->
+  <section class="pb-sec" id="operating">
+    <div class="sec-kicker">01 · Cross-Platform Architecture</div>
+    <h2>Multi-Platform Operating Rules &amp; OPSEC</h2>
+    <p class="sec-intro">When you run Claude, ChatGPT, Codex, Grok, and local models side by side, your edge comes from routing each task to the strongest engine, keeping one portable context file, and maintaining strict security hygiene.</p>
+
+    <div class="callout-opsec searchable">
+      <strong>OPSEC &amp; Future Clearance Rule (Non-Negotiable):</strong> Never paste CUI, classified material, employer-confidential code/credentials, private USF datasets, or sensitive PII into consumer cloud AI. When working with sensitive schemas or proprietary logic, use synthetic/anonymized schemas or run local models offline via Ollama / llama.cpp on your own rig.
+    </div>
+
+    <div class="table-wrap searchable">
+      <table>
+        <thead><tr><th>Platform</th><th>Best Used For</th><th>Watch Out For</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Claude &amp; Claude Code</strong> <span class="tag tag-home">Home Base</span></td><td>Deep architectural reasoning, multi-file refactors, analytic writing, long-context synthesis, test-driven coding</td><td>Keep <code>CLAUDE.md</code> concise so context stays sharp</td></tr>
+          <tr><td><strong>ChatGPT &amp; Codex</strong> <span class="tag tag-home">Home Base</span></td><td>Deep Research reports, parallel autonomous coding PRs in Codex, data analysis &amp; Python prototyping, image diagnosis</td><td>Always require primary-source URLs in Deep Research</td></tr>
+          <tr><td><strong>Grok &amp; Grok Bots</strong></td><td>Live X / breaking news / OSINT pulse, scheduled recurring monitors (fares, jobs, auctions, injuries, genealogy), fast market scans</td><td>Verify breaking X chatter against primary sources</td></tr>
+          <tr><td><strong>Local LLMs (Ollama / vLLM)</strong></td><td>100% offline/private drafts, sensitive log parsing, zero-cost batch classification &amp; extraction</td><td>Smaller parameter counts need tighter JSON schemas</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="card searchable">
+        <h3>Portable Context File (<code>justin-context.md</code>)</h3>
+        <p>Maintain one 25-line markdown profile on your machine (stack, coding style, analytic standards, output format). Paste it into new Claude Projects, ChatGPT Custom GPTs, and Grok Bots—and keep <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and Bot instructions synced from that single source of truth.</p>
+      </div>
+      <div class="card searchable">
+        <h3>Dual-Model Verification &amp; Date Discipline</h3>
+        <p>For high-stakes outputs (analytic papers, federal resumes, scraper legal/ToS reviews, betting math), draft in Claude and run an adversarial red-team pass in ChatGPT or Grok—and always specify today’s date + live docs check for fast-moving Python libraries.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PLUG-IN DAILY RULES -->
+  <section class="pb-sec" id="daily-rules">
+    <div class="sec-kicker">02 · Paste Once, Better AI Every Day</div>
+    <h2>Plug-In Daily Rules</h2>
+    <p class="sec-intro">Ordered with your home base (Claude and ChatGPT) first, followed by Grok. Paste these once so every chat starts at your level.</p>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>Claude — User Preferences <span class="paste-where">· Paste into: Claude → Settings → Profile → Personal Preferences</span></div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">I am a data engineer and graduate student in Intelligence Studies (USF, 2027) building production Python/data pipelines and analytic products.
+- Skip beginner explanations and filler; start directly with the answer, architecture, or code.
+- For coding: prefer typed Python 3.11+, explicit error handling, idempotency, pytest coverage, and polite ToS/robots.txt-compliant scraping. Never suggest CAPTCHA bypass or paywall circumvention.
+- For intelligence/history/geopolitics: present competing perspectives objectively, separate evidence from inference, cite primary sources, and use explicit confidence levels (High/Moderate/Low).
+- If you are uncertain about a version, date, statute, or citation, say so plainly instead of guessing.</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>Claude Code — Drop-In <code>CLAUDE.md</code> <span class="paste-where">· Save as: <code>CLAUDE.md</code> in root of your scraper/data repos</span></div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body"># Project Engineering Rules (CLAUDE.md)
+- Stack: Python 3.11+, httpx (HTTP/2), Playwright (only when needed), Pydantic v2, pytest, Ruff.
+- Scraping ethics: Respect robots.txt, rate limits, Retry-After, and site Terms of Service. Public data only; no login/paywall bypass or anti-bot evasion.
+- Architecture: Separate fetch -&gt; parse -&gt; validate (Pydantic) -&gt; load (idempotent upsert). Prefer embedded JSON / public XHR before fragile CSS selectors.
+- Workflow: Before editing &gt;2 files, state a brief plan. After every code change, run pytest and ruff check. Never hardcode secrets; read from environment variables.</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>ChatGPT — Custom Instructions <span class="paste-where">· Paste into: ChatGPT → Personalization → Custom Instructions</span></div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">Treat me as an experienced data engineer and intelligence graduate student. Be concise, direct, and technical.
+- Lead with the bottom line, then structured evidence or working code.
+- When doing Deep Research, prioritize primary documents, official statistics, and peer-reviewed or archival sources; flag any gaps explicitly.
+- For math, odds, or backtesting: show formulas, check for data leakage, and never exaggerate certainty.
+- Never fabricate citations, URLs, or historical markings.</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>Codex — Drop-In <code>AGENTS.md</code> <span class="paste-where">· Save as: <code>AGENTS.md</code> in repo root</span></div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body"># Repository Agent Guidelines (AGENTS.md)
+- Run pytest -q and ruff check . before finishing any task.
+- Keep diffs minimal, typed, and well-tested. Add regression fixtures for any parser or schema fix.
+- All HTTP clients must set explicit timeouts, polite User-Agent headers, exponential backoff with jitter, and Retry-After handling.
+- Do not commit API keys, cookies, or local database dumps.</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>Grok &amp; Grok Bots — Custom Instructions <span class="paste-where">· Paste into: Grok → Settings → Customize Grok (or Bot System Prompt)</span></div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">Be sharp, concise, and factual. I am a data engineer and intelligence grad student.
+- For scheduled Bot runs: report DELTA-ONLY (what changed since the last run), include direct source links, and stay under 150 words unless I ask for a deep dive.
+- Separate confirmed reporting from X speculation. Never fabricate prices, listings, or job postings.</pre>
+    </div>
+  </section>
+
+  <!-- 3. WHY TRY GROK -->
+  <section class="pb-sec" id="try-grok">
+    <div class="sec-kicker">03 · Dad’s Been Telling You to Try This</div>
+    <h2>Why Try Grok (Your First 10 Minutes)</h2>
+    <p class="sec-intro">Claude and ChatGPT are already your daily drivers—so don’t replace them. Use Grok where it has an unfair advantage: live real-time signal on X plus scheduled Grok Bots that run while you’re in class or at work.</p>
+
+    <div class="grid-2">
+      <div class="card searchable">
+        <h3>1. Live OSINT &amp; Breaking News Pulse</h3>
+        <p>Ask Grok to cluster breaking geopolitical or defense news from verified journalists and official feeds on X, separating confirmed facts from unverified claims in 30 seconds.</p>
+      </div>
+      <div class="card searchable">
+        <h3>2. Betting Line Moves &amp; Injury Bot</h3>
+        <p>Schedule a pre-game Grok Bot to flag late injury scratches, weather shifts, and sharp line movement so you never miss a pre-lock news swing.</p>
+      </div>
+      <div class="card searchable">
+        <h3>3. Northern Lights 2027–28 Fare Watcher</h3>
+        <p>Set a weekly Grok Bot watching Tampa (TPA) fares to Fairbanks, Lapland, Tromsø, and Iceland for our 2027–28 new-moon windows (copy-ready spec in the <a href="aurora.html">Aurora Tracker</a>).</p>
+      </div>
+      <div class="card searchable">
+        <h3>4. Weekly Free-Archive Genealogy Digger</h3>
+        <p>Let a Sunday morning Grok Bot hunt free archives for surname variants like McKlemurry / McElmurry and drop fresh cited leads straight into your <a href="tree.html">Family Tree App</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SIX TOOL PLAYBOOKS -->
+  <section class="pb-sec" id="six-tools">
+    <div class="sec-kicker">04 · Power Patterns &amp; Stacking</div>
+    <h2>The Six Tool Playbooks</h2>
+    <div class="grid-2">
+      <div class="card searchable">
+        <h3>Claude <span class="tag tag-home">Home Base</span></h3>
+        <ul>
+          <li><strong>Projects:</strong> Upload architecture docs, thesis chapters, and style guides so every thread shares context.</li>
+          <li><strong>Key phrase:</strong> <em>“Steelman the strongest counter-argument to my thesis, then list the 3 pieces of evidence that would falsify it.”</em></li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>Claude Code <span class="tag tag-home">Home Base</span></h3>
+        <ul>
+          <li><strong>Plan → Test → Diff:</strong> Have it write failing pytest fixtures first for parser edge cases, then implement until green.</li>
+          <li><strong>Key phrase:</strong> <em>“Read the repo, propose a minimal 3-step plan, wait for my go, then execute and run pytest.”</em></li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>ChatGPT <span class="tag tag-home">Home Base</span></h3>
+        <ul>
+          <li><strong>Deep Research:</strong> Use for comprehensive literature scans, federal agency role comparisons, and historical provenance deep dives.</li>
+          <li><strong>Vision:</strong> Upload 3D-print failure photos or cursive census scans for immediate diagnosis/transcription.</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>Codex <span class="tag tag-home">Home Base</span></h3>
+        <ul>
+          <li><strong>Parallel PRs:</strong> Spin off well-scoped backend tasks (adding ETag caching, OpenAPI schemas, unit tests) while you stay focused on architecture.</li>
+          <li><strong>Key phrase:</strong> <em>“Implement per AGENTS.md; include edge-case tests and zero unrelated edits.”</em></li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>Grok</h3>
+        <ul>
+          <li><strong>Real-Time Pulse:</strong> Fast market/competitor scans for your scraper product, live sports injury news, and breaking world events.</li>
+          <li><strong>Key phrase:</strong> <em>“Summarize the last 24 hours of verified primary reporting on [topic]; exclude rumor accounts.”</em></li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>Grok Bots</h3>
+        <ul>
+          <li><strong>Delta-Only Automation:</strong> Turn recurring research chores (USAJOBS postings, gas mask auction listings, flight deals, scraper health) into short scheduled briefs.</li>
+          <li><strong>Stacking Pattern:</strong> Grok Bot finds the signal → Claude synthesizes/writes → Claude Code or Codex ships the code.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. GENIUS-LEVEL SCRAPING -->
+  <section class="pb-sec" id="scraping">
+    <div class="sec-kicker">05 · Ethical, High-Leverage Engineering</div>
+    <h2>Genius-Level Scraping</h2>
+    <p class="sec-intro">You already know how to scrape—so here are the out-of-the-box, production-grade patterns that cut breakage by 90% and keep your pipelines clean, polite, ToS/<code>robots.txt</code>-respecting, and ready for clearance review or productization. (Zero CAPTCHA bypass, zero login/paywall circumvention.)</p>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>1. Hidden Data First: <code>__NEXT_DATA__</code> &amp; JSON-LD Extractor (Python)</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">import json, re
+from bs4 import BeautifulSoup
+
+def extract_embedded_json(html: str) -&gt; dict:
+    """Pull __NEXT_DATA__ and JSON-LD before writing a single CSS selector."""
+    soup = BeautifulSoup(html, "html.parser")
+    out = {"next_data": None, "json_ld": []}
+    nxt = soup.find("script", id="__NEXT_DATA__")
+    if nxt and nxt.string:
+        out["next_data"] = json.loads(nxt.string)
+    for tag in soup.find_all("script", type="application/ld+json"):
+        if tag.string:
+            try:
+                out["json_ld"].append(json.loads(tag.string))
+            except json.JSONDecodeError:
+                pass
+    return out</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>1b. Discover Public XHR/GraphQL Endpoints via Playwright <code>page.on("response")</code></div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">from playwright.sync_api import sync_playwright
+
+def discover_json_endpoints(url: str) -&gt; list[str]:
+    """Intercept public XHR/GraphQL JSON responses instead of parsing fragile DOM."""
+    endpoints = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.on("response", lambda r: (
+            endpoints.append(r.url)
+            if "application/json" in r.headers.get("content-type", "")
+            and r.status == 200 else None
+        ))
+        page.goto(url, wait_until="networkidle", timeout=30000)
+        browser.close()
+    return sorted(set(endpoints))</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>2. Underused Sources: Wayback CDX API (Plus Sitemaps, RSS &amp; Common Crawl)</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">import httpx
+
+def query_wayback_cdx(domain: str, limit: int = 25) -&gt; list[dict]:
+    """Query Internet Archive CDX API for historical snapshots without hitting origin."""
+    params = {
+        "url": f"{domain}/*",
+        "output": "json",
+        "fl": "timestamp,original,statuscode,digest",
+        "filter": "statuscode:200",
+        "collapse": "digest",
+        "limit": str(limit),
+    }
+    resp = httpx.get("https://web.archive.org/cdx/search/cdx", params=params, timeout=20.0)
+    resp.raise_for_status()
+    rows = resp.json()
+    header, data = rows[0], rows[1:]
+    return [dict(zip(header, r)) for r in data]</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>3. Incremental Crawling: <code>ETag</code>, <code>If-Modified-Since</code> &amp; SHA-256 Change Detection</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">import hashlib, httpx
+
+def fetch_if_changed(url: str, state: dict) -&gt; tuple[bool, bytes | None]:
+    """Skip unchanged pages via ETag, If-Modified-Since, and SHA-256 content hash."""
+    headers = {"User-Agent": "JustinResearchBot/1.0 (+contact@example.com)"}
+    if state.get("etag"):
+        headers["If-None-Match"] = state["etag"]
+    if state.get("last_modified"):
+        headers["If-Modified-Since"] = state["last_modified"]
+    r = httpx.get(url, headers=headers, timeout=15.0)
+    if r.status_code == 304:
+        return False, None
+    r.raise_for_status()
+    digest = hashlib.sha256(r.content).hexdigest()
+    changed = digest != state.get("sha256")
+    state.update({
+        "etag": r.headers.get("ETag"),
+        "last_modified": r.headers.get("Last-Modified"),
+        "sha256": digest,
+    })
+    return changed, (r.content if changed else None)</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>4. Self-Healing Extraction: Pydantic Fallback + Auto-Proposed Selectors</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">from pydantic import BaseModel, Field
+
+class ListingRecord(BaseModel):
+    title: str
+    price_usd: float | None = None
+    posted_iso: str | None = None
+    source_url: str
+    suggested_css: dict[str, str] = Field(default_factory=dict)
+
+def fallback_prompt(html_snippet: str, url: str) -&gt; str:
+    """When CSS selectors drift, ask an LLM for structured JSON + repaired selectors."""
+    return (
+        f"Extract into schema {ListingRecord.model_json_schema()} from {url}.\n"
+        "Also populate suggested_css with minimal stable CSS selectors for each field.\n"
+        f"HTML:\n{html_snippet[:6000]}"
+    )</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>5. Async at Scale: <code>httpx</code> HTTP/2 + <code>asyncio.Semaphore</code> + Jitter + <code>Retry-After</code></div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">import asyncio, random
+from urllib.parse import urlparse, urlunparse
+import httpx
+
+def canonicalize_url(raw: str) -&gt; str:
+    p = urlparse(raw.strip())
+    return urlunparse((p.scheme.lower(), p.netloc.lower(), p.path.rstrip("/") or "/", "", "", ""))
+
+async def fetch_with_backoff(client: httpx.AsyncClient, url: str, sem: asyncio.Semaphore) -&gt; str:
+    async with sem:
+        for attempt in range(4):
+            r = await client.get(url)
+            if r.status_code == 200:
+                return r.text
+            if r.status_code in (429, 503):
+                retry_after = float(r.headers.get("Retry-After", 0) or 0)
+                wait = max(retry_after, (2 ** attempt) + random.uniform(0.2, 1.0))
+                await asyncio.sleep(wait)
+            else:
+                r.raise_for_status()
+    raise RuntimeError(f"Retries exhausted for {url}")</pre>
+    </div>
+
+    <div class="grid-2">
+      <div class="card searchable">
+        <h3>6. Observability &amp; Grok Bot Health Watcher</h3>
+        <p>Log per-domain HTTP status distribution, null-field rates, and row-count deltas to SQLite/Postgres. Have a daily Grok Bot read your status endpoint/JSON summary and alert you only when a domain’s success rate drops below 95% or schema drift spikes.</p>
+      </div>
+      <div class="card searchable">
+        <h3>7. Claude Code / Codex Spider Prompt</h3>
+        <p><em>“Build a polite async spider for [public domain]: check robots.txt first, prefer sitemap.xml + embedded JSON-LD, validate into Pydantic v2 models, deduplicate via canonical URL + SimHash, write idempotent SQLite upserts, and add pytest fixtures from saved HTML snapshots.”</em></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. SCRAPER TO PRODUCT + KEEP BUILDING KIT -->
+  <section class="pb-sec" id="product">
+    <div class="sec-kicker">06 · Side Project → Revenue</div>
+    <h2>Turning Your Scraper Into a Product</h2>
+    <p class="sec-intro">Your personal scraper is already halfway to a real product. Pair hardened data engineering with clear legal/ToS boundaries, API packaging, and a repeatable sprint cadence.</p>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card searchable">
+        <h3>Hardening &amp; Packaging</h3>
+        <ul>
+          <li><strong>API/SaaS:</strong> FastAPI + API keys + usage metering + webhook or Parquet/CSV export + dead-letter queue for failed jobs.</li>
+          <li><strong>Pricing Models:</strong> Tiered monthly credits, per-1k-records, or managed recurring data feeds (highest retention).</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>Legal, ToS &amp; Privacy Guardrails <span class="tag tag-warn">Not Legal Advice</span></h3>
+        <ul>
+          <li>Stick strictly to publicly accessible facts, honor <code>robots.txt</code>, avoid personal data (PII) unless explicitly licensed, and review target site Terms of Service with an attorney before commercial launch.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout searchable">
+      <strong>Keep Building: Scraper-to-Product Continuation Kit</strong> — Everything you need to pick up right after Christmas and turn this into your first paying customer.
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>1. Copy-Ready Kickoff Interview Prompt <span class="paste-where">· Paste into Claude or ChatGPT</span></div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">Act as a technical product strategist and data-business founder. Interview me one question at a time (max 6 questions) about the personal web scraper I am building: target domains/verticals, current Python stack, who would pay for this data, update frequency, and data-rights/ToS constraints. After my answers, draft:
+1. A 1-page Product Spec (API vs managed feed vs SaaS dashboard).
+2. The top 3 buyer personas and willingness-to-pay hypotheses.
+3. A 30-day MVP build &amp; validation plan with concrete exit criteria.</pre>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card searchable">
+        <h3>2. Claude Project Setup</h3>
+        <p>Create a dedicated Claude Project named <strong>Scraper Product</strong>. Upload 3 living files: <code>architecture.md</code>, <code>decisions-log.md</code>, and <code>roadmap.md</code>. Keep your repo’s <code>CLAUDE.md</code> and <code>AGENTS.md</code> aligned with them so every coding session picks up without re-explaining.</p>
+      </div>
+      <div class="card searchable">
+        <h3>3. Staged Roadmap &amp; Exit Criteria</h3>
+        <ol>
+          <li><strong>Harden:</strong> 99% unattended 7-day run + schema alerts.</li>
+          <li><strong>Package:</strong> Auth’d API/CLI/feed + OpenAPI docs.</li>
+          <li><strong>Legal/ToS Review:</strong> Public-data audit &amp; attorney check.</li>
+          <li><strong>Pricing:</strong> 2 simple tiers + Stripe checkout.</li>
+          <li><strong>Landing Page / Waitlist:</strong> Clear sample dataset + signup.</li>
+          <li><strong>First Paying Customer:</strong> 10 cold outreach calls → first paid invoice.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>4. Weekly Grok Bot “Product Sprint” Check-In + 5. Market Research Prompt</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">[GROK BOT ROUTINE — Sundays 6:00 PM ET]
+NAME: Scraper Product Sprint Check-In
+INSTRUCTIONS: Ask me 3 delta-only questions: (1) What shipped this week? (2) What is the single biggest blocker? (3) What is the one testable milestone for next week? Also scan X/web for any new competitor launches or pricing changes in [my niche] and report delta-only in &lt;100 words.
+
+[MARKET RESEARCH PROMPT — Run in Grok]
+Research existing data providers, APIs, and SaaS tools selling [my target dataset]. Return a table of competitors, public pricing tiers, common customer complaints on X/Reddit/G2, and 3 underserved wedges a solo engineer could win.</pre>
+    </div>
+
+    <div class="card searchable">
+      <h3>6. Questions to Bring to Dad (Builder to Builder)</h3>
+      <p>Dad builds and launches his own apps too (<strong>GrokVision</strong> and <strong>eVision</strong>). Grab coffee with him and compare notes on:</p>
+      <ul>
+        <li>How to scope a v1 so it ships in weeks instead of getting stuck in endless feature polish.</li>
+        <li>How to price, position, and get the first real users testing and giving honest feedback.</li>
+        <li>Which parts of the stack to automate with AI vs. keep dead-simple.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. LANDING YOUR INTELLIGENCE CAREER -->
+  <section class="pb-sec" id="intel-career">
+    <div class="sec-kicker">07 · USF Master’s 2027 &amp; Public-Service Defense</div>
+    <h2>Landing Your Intelligence Career &amp; OSINT Tradecraft</h2>
+    <p class="sec-intro">Combining a 2027 USF Intelligence master’s with real-world data engineering puts you in a rare bracket for public-sector intelligence officer and analyst roles. Start early—hiring and clearances move on federal timelines.</p>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card searchable">
+        <h3>The Tampa Advantage</h3>
+        <p>You are sitting in one of the strongest intelligence hubs outside the Beltway: <strong>MacDill AFB</strong> hosts both <strong>U.S. Central Command (CENTCOM)</strong> and <strong>U.S. Special Operations Command (SOCOM)</strong>, creating a dense local ecosystem of federal civilian and cleared-contractor intelligence roles right in Tampa Bay.</p>
+      </div>
+      <div class="card searchable">
+        <h3>Where to Look</h3>
+        <ul>
+          <li><strong>Federal Portals:</strong> IntelligenceCareers.gov, USAJOBS.gov</li>
+          <li><strong>IC &amp; Federal Agencies:</strong> CIA, DIA, NSA, NGA, FBI, DHS I&amp;A, state &amp; regional fusion centers</li>
+          <li><strong>Cleared Contractors:</strong> Booz Allen Hamilton, Leidos, SAIC, CACI, plus ClearanceJobs</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>2027 Graduation Timeline</h3>
+        <ul>
+          <li><strong>Apply 9–12+ months ahead:</strong> Federal hiring + security clearances frequently take 6–18 months.</li>
+          <li>Target <strong>Pathways Recent Graduates</strong> announcements and agency student/intern programs while still enrolled at USF.</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>Clearance Prep &amp; Networking <span class="tag tag-warn">Not Legal Advice</span></h3>
+        <ul>
+          <li>Prepare early for the <strong>SF-86</strong> (employment/residence history, foreign contacts), background investigation, and polygraph (required by some agencies). Keep finances, taxes, and online footprint clean—and prioritize complete honesty.</li>
+          <li>Network via <strong>INSA</strong>, <strong>AFCEA</strong> (Tampa chapter), USF career services, and USF intelligence program alumni.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>AI Career Prep Prompts (Federal Resume, KSA Match, Analytic Writing &amp; Mock Briefing)</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">[1. FEDERAL RESUME &amp; KSA MATCHING — Claude]
+Convert my data engineering &amp; USF intelligence experience into federal-resume format (explicit duties, hours/week, tools, measurable outcomes). Then map each requirement and KSA from this USAJOBS/IC announcement line-by-line against my bullets and flag any gaps.
+
+[2. STRUCTURED ANALYTIC TRADECRAFT (ACH + ICD 203) — Claude]
+Analyze [geopolitical/security question] using Analysis of Competing Hypotheses (ACH) and a Key Assumptions Check. Rate source reliability using Admiralty codes (A1–F6), steelman every major actor’s perspective, and close with an ICD 203-style judgment stating High/Moderate/Low confidence plus the top 3 indicators that would change the assessment.
+
+[3. MOCK BRIEFING &amp; WRITING TEST — ChatGPT or Claude]
+Act as a senior intelligence hiring panel. Give me a timed 500-word BLUF (Bottom Line Up Front) analytic writing prompt, then grade my draft on clarity, sourcing discipline, avoiding bias, and handling uncertainty. Follow with 5 structured behavioral interview questions.</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>Grok Bot Routine: Intelligence &amp; Tampa Cleared Job Watcher</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">NAME: 2027 Intelligence Career &amp; Tampa Role Watcher
+SCHEDULE: Weekly on Tuesdays &amp; Fridays at 8:00 AM ET
+INSTRUCTIONS: Search USAJOBS, IntelligenceCareers.gov, and major cleared contractors (Booz Allen, Leidos, SAIC, CACI) for entry-to-mid Intelligence Analyst, OSINT Analyst, Data Engineer (IC/Defense), and Pathways Recent Graduate roles in Tampa/MacDill, Northern VA/DC, or remote-eligible. Return delta-only new postings with direct links, closing dates, and clearance requirements. Never fabricate openings.</pre>
+    </div>
+  </section>
+
+  <!-- 8. SPORTS BETTING ANALYTICS & APP BLUEPRINT -->
+  <section class="pb-sec" id="betting">
+    <div class="sec-kicker">08 · Quantitative Modeling &amp; App Architecture</div>
+    <h2>Sports Betting Analytics &amp; App Blueprint</h2>
+    <p class="sec-intro"><em>Like father, like son</em>—Dad builds his own sports apps (<strong>GrokVision</strong> and <strong>eVision</strong>), so compare models, trade feature ideas, and build together! Here is the rigorous engineering blueprint for a serious analytics app.</p>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card searchable">
+        <h3>1. Legitimate Data &amp; Odds Pipeline</h3>
+        <ul>
+          <li>Pull lines via licensed feeds like <strong>The Odds API</strong> and stats from official league/public stats APIs (never scrape restricted sportsbook backends).</li>
+          <li>Store timestamped line snapshots (open, mid, close) in Postgres/DuckDB so you can measure true market movement.</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>2. Implied Probability, No-Vig &amp; CLV</h3>
+        <ul>
+          <li>Convert American odds to decimal &amp; raw implied probability; strip the vig (multiplicative or power devig) against sharp market consensus to estimate fair probability.</li>
+          <li>Track <strong>Closing Line Value (CLV)</strong>—beating the closing no-vig price over hundreds of plays is a far cleaner signal of real edge than short-term win/loss streaks.</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>3. Honest Backtesting &amp; Calibration</h3>
+        <ul>
+          <li>Use strict <strong>walk-forward (time-series) splits</strong>—never leak future stats, closing lines, or injury outcomes into training features.</li>
+          <li>Evaluate models on <strong>Brier score</strong> and <strong>log-loss calibration</strong> before looking at simulated ROI.</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>4. Fractional-Kelly Bankroll Discipline</h3>
+        <ul>
+          <li>Full Kelly is too volatile when probability estimates carry error. Use <strong>quarter-Kelly (0.25x)</strong> with a hard per-play cap (e.g., 1–2% of bankroll).</li>
+          <li><strong>Responsible-betting note:</strong> Treat sports modeling as an analytical hobby with strict entertainment budgets. No model guarantees profit.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>Claude Code / Codex App Prompt + Grok Bot Injury &amp; Line-Move Watcher</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">[CLAUDE CODE / CODEX PROMPT — Sports Analytics App Architecture]
+Design a clean Python + FastAPI + DuckDB/Postgres architecture for a sports analytics &amp; CLV tracker:
+1. Ingest timestamped odds snapshots from The Odds API into an append-only table.
+2. Implement American-to-decimal conversion, multiplicative &amp; power devigging, and CLV calculation with unit tests.
+3. Build a walk-forward backtest harness that computes Brier score, log-loss, calibration buckets, and 0.25x fractional-Kelly sizing with a 2% cap.
+
+[GROK BOT ROUTINE — Game-Day News &amp; Line-Move Flag]
+NAME: Game-Day Injury &amp; Sharp Line-Move Brief
+SCHEDULE: Daily at 5:30 PM ET (or 90 min pre-tip/kickoff)
+INSTRUCTIONS: Scan verified beat reporters and official league injury reports on X for [my target leagues/games]. Flag late starter scratches, weather shifts, and notable consensus line moves (&gt;=1.5 points or significant moneyline shift). Keep under 120 words with source links.</pre>
+    </div>
+  </section>
+
+  <!-- 9. SERIOUS COLLECTOR'S TOOLKIT: GAS MASKS & HISTORY -->
+  <section class="pb-sec" id="collector">
+    <div class="sec-kicker">09 · Serious Collector’s Mindset</div>
+    <h2>Historical Gas Masks &amp; Military History Toolkit</h2>
+    <p class="sec-intro">Built for a serious collector of <strong>real, authentic</strong> historical gas masks across wars and nations—focused on authentication, dating, provenance, cataloging, want-list hunting, and conservation-safe display (preserving originality, never altering or replacing original parts).</p>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card searchable">
+        <h3>Authentication, Dating &amp; Provenance</h3>
+        <ul>
+          <li>Decode manufacturer stamps, date dials (e.g., molded clock-wheel year/month marks), lot codes, harness hardware, and rubber aging patina to separate originals from modern reproductions or re-dated surplus.</li>
+          <li>Document provenance and compare closed auction comps before bidding.</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>Catalog, Want-List &amp; Conservation</h3>
+        <ul>
+          <li>Maintain a structured catalog (SQLite/CSV/Notion): Country, Model, Era, Markings/Codes, Provenance, Condition, Comps, and Storage Notes.</li>
+          <li><strong>Conservation:</strong> Keep away from UV light, ozone, and heat; support facepieces on smooth, stress-free stands so rubber never creases or stretches straps.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>Collector Authentication Prompt + Grok Bot Want-List Auction Watcher</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">[AUTHENTICATION &amp; DATING PROMPT — Claude or ChatGPT with Photos]
+Examine these photos of a historical gas mask and its markings: [upload clear macro shots of stamps, date dial, harness, and canister markings].
+1. Identify likely country, model, and production era based on the visible markings and hardware.
+2. List specific authentication checkpoints to verify originality and spot known reproductions or mismatched components.
+3. Note any conservation or safety precautions (including potential hazardous vintage filter materials—for display only, never to be worn).
+If any marking is unclear, say what angle or measurement you need instead of guessing.
+
+[GROK BOT ROUTINE — Want-List Auction &amp; Dealer Watcher]
+NAME: Historical Gas Mask Want-List Watcher
+SCHEDULE: Weekly on Thursdays at 7:00 PM ET
+WANT LIST: [List target countries/models/eras, e.g., WWI/WWII/Cold War specific models]
+INSTRUCTIONS: Search reputable militaria dealers and major auction listings for authentic original pieces matching my want list. Exclude obvious reproductions or replica cosplay items. Report delta-only new listings with link, listed markings/condition, asking/bid price, and any red flags to inspect closely.
+
+[MULTI-PERSPECTIVE MILITARY HISTORY PROMPT — Claude]
+Compare the strategic objectives, intelligence picture, and logistical constraints of [specific campaign or war] from every major belligerent’s primary archives and historiography. Highlight where modern scholarship overturned earlier post-war narratives.</pre>
+    </div>
+  </section>
+
+  <!-- 10. 3D PRINTING TRICKS & PC / LOCAL AI -->
+  <section class="pb-sec" id="maker">
+    <div class="sec-kicker">10 · Maker Bench &amp; Homelab</div>
+    <h2>3D Printing Tricks, PC Building &amp; Local AI</h2>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card searchable">
+        <h3>3D Printing Power Tricks</h3>
+        <ul>
+          <li><strong>AI-Generated Parametric CAD:</strong> Describe exact dimensions to Claude/ChatGPT and generate clean <strong>OpenSCAD</strong> or <strong>CadQuery</strong> scripts you can tweak in seconds.</li>
+          <li><strong>Photo-Based Print Diagnosis:</strong> Snap a close-up of stringing, warping, Z-banding, or layer shifts + paste filament/temp/speed settings to get exact slicer fixes.</li>
+          <li><strong>Collector &amp; PC Projects:</strong> Print smooth, contoured, <strong>conservation-safe display stands</strong> for your gas mask shelves (distributing weight without creasing rubber or stressing straps—preserving your authentic masks untouched), plus custom PC cable combs, SSD brackets, and fan shrouds.</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>PC Building &amp; Local AI Homelab</h3>
+        <ul>
+          <li><strong>Pre-Build Audit:</strong> Feed your PCPartPicker list into Claude to verify VRM thermals, cooler/GPU clearance, ATX 3.0 PSU transient headroom, and PCIe lane sharing.</li>
+          <li><strong>Local LLMs:</strong> Run <strong>Ollama</strong>, <strong>llama.cpp</strong>, or <strong>vLLM</strong> locally (budget ~0.6–0.7 GB VRAM per billion params at Q4_K_M quantization) for 100% offline, OPSEC-safe coding and sensitive document analysis.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>Parametric OpenSCAD Display Stand Prompt (Conservation-Safe)</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">Write a clean, parameterized OpenSCAD script for a weighted, conservation-safe museum-style display stand for a vintage collectible item:
+- Wide tip-resistant base with recessed pocket for steel washers/ballast.
+- Smoothly rounded, broad contoured cradle (zero sharp edges) that distributes weight evenly without creasing rubber or stressing straps.
+- Expose base_diameter_mm, column_height_mm, cradle_radius_mm, and wall_thickness_mm at the top, and design it to print cleanly with minimal supports at 0.2mm layer height.</pre>
+    </div>
+  </section>
+
+  <!-- 11. TIME-SAVING & AUTOMATED GENEALOGY -->
+  <section class="pb-sec" id="genealogy">
+    <div class="sec-kicker">11 · Automate the Busywork, Keep the Discoveries</div>
+    <h2>Time-Saving &amp; Automated Genealogy</h2>
+    <p class="sec-intro">You wish you had more time for genealogy—so let AI handle the transcription, indexing, and weekly archive hunting while you spend your limited hobby time on actual breakthroughs. Start inside your interactive <a href="tree.html"><strong>Family Tree &amp; Archive Workbench</strong></a>.</p>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card searchable">
+        <h3>30-Minute Weekend Batching Sprint</h3>
+        <ol>
+          <li><strong>Min 0–5:</strong> Read your Sunday Grok Bot digest of new free-archive leads.</li>
+          <li><strong>Min 5–15:</strong> Drop 3–5 old cursive census/vital-record photos into Claude/ChatGPT for transcription, translation, and exact citation formatting.</li>
+          <li><strong>Min 15–25:</strong> Paste verified entries into your <a href="tree.html">Family Tree App</a> and log paywalled hits into your <strong>Ancestry Resubscribe Burst Queue</strong>.</li>
+          <li><strong>Min 25–30:</strong> Export a GEDCOM 5.5.1 backup and pick 1 target for next week’s bot.</li>
+        </ol>
+        <a class="app-cta" href="tree.html">Open Your Family Tree App →</a>
+      </div>
+      <div class="card searchable">
+        <h3>Free Archives &amp; Smart Ancestry Strategy</h3>
+        <ul>
+          <li><strong>Free First:</strong> FamilySearch, Find a Grave, BillionGraves, NARA, Chronicling America, Internet Archive, Google Books, USGenWeb, FreeBMD/FreeCEN, state &amp; county archives.</li>
+          <li><strong>Free Ancestry Access:</strong> Many public libraries and FamilySearch Centers offer <strong>Ancestry Library Edition</strong> free on-site.</li>
+          <li><strong>Burst Queue:</strong> Queue paywalled hits in <code>tree.html</code>; resubscribe for one single month once you have 10–15 targets. Respect every site’s ToS (never scrape logged-in Ancestry).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head">
+        <div>Handwritten Record Transcription + Record-Pile to Clean Tree Entries Prompt</div>
+        <button class="copy-btn" type="button">Copy</button>
+      </div>
+      <pre class="copy-body">Transcribe this handwritten historical record line-by-line (preserve original spelling and mark illegible words as [illegible?]), translate if non-English, and output:
+1. Standardized person/event table (Name, Spelling Variants e.g. McKlemurry/McElmurry/McIlmurray, Date, Place, Relationships).
+2. A formatted source citation ready to paste into my Family Tree App.
+3. Three ranked “Next Research Leads” on free archives (FamilySearch, Chronicling America, NARA, Find a Grave) with exact search queries.</pre>
+    </div>
+  </section>
+
+  <!-- 12. READING & NORTHERN LIGHTS 2027-28 -->
+  <section class="pb-sec" id="travel">
+    <div class="sec-kicker">12 · Reading &amp; Seeing the World</div>
+    <h2>Northern Lights 2027–28: Dad, Justin &amp; Dylan</h2>
+    <p class="sec-intro">Seeing the northern lights in the snow is literally #1 on Dad’s bucket list. <strong>Our goal: you, me, and Dylan under the northern lights in 2027 or 2028.</strong> Open the live <a href="aurora.html"><strong>Northern Lights 2027–28 Tracker</strong></a> for new-moon countdowns, cost planning ranges, and live NOAA space weather.</p>
+
+    <div class="table-wrap searchable">
+      <table>
+        <thead><tr><th>Snowy Aurora Destination</th><th>Vibe &amp; Highlights</th><th>Planning Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Finnish Lapland</strong> (Rovaniemi / Saariselkä)</td><td>Glass igloos, husky sledding, deep fairy-tale snow</td><td>Book glass igloos 9–12 months ahead</td></tr>
+          <tr><td><strong>Tromsø, Norway</strong></td><td>Arctic fjords, reindeer/husky camps, inland minibus aurora chases</td><td>Strong weather flexibility via coastal-to-inland drives</td></tr>
+          <tr><td><strong>Abisko, Swedish Lapland</strong></td><td>Rain-shadow microclimate (“Blue Hole”), near ICEHOTEL</td><td>One of the highest clear-sky rates in Europe</td></tr>
+          <tr><td><strong>Fairbanks, Alaska</strong></td><td>Under the auroral oval, dry cold, Chena Hot Springs</td><td>U.S. domestic (no passport required)</td></tr>
+          <tr><td><strong>Iceland</strong></td><td>Glaciers, waterfalls, shortest/cheapest transatlantic flight from FL</td><td>Snow less guaranteed near Reykjavik; head north/east for snow</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card searchable">
+        <h3>Timing Windows &amp; Forecast Literacy</h3>
+        <ul>
+          <li><strong>Best Windows (2027–28):</strong> Late Nov–mid Dec (before holiday price spikes) and late Jan–Feb (deep snow + dark skies).</li>
+          <li><strong>Skip:</strong> Early March 2027 (Dad’s Las Vegas trip) and Christmas/New Year (peak pricing).</li>
+          <li><strong>Reading Forecasts:</strong> Track NOAA SWPC <strong>Kp index</strong> (Kp 3+ works under the auroral oval; Kp 5+ = storm) alongside local <strong>cloud-cover maps</strong> (clear sky beats high Kp under clouds).</li>
+        </ul>
+        <a class="app-cta" href="aurora.html">Open Live Aurora 2027–28 Tracker →</a>
+      </div>
+      <div class="card searchable">
+        <h3>Independent History Trips &amp; Active Reading</h3>
+        <ul>
+          <li><strong>History Travel Prompt:</strong> <em>“Build a low-stress 7-day solo itinerary around [historic region/battlefields/war museums] with self-paced mornings, train/car logistics, and quiet boutique hotels.”</em></li>
+          <li><strong>Book Synthesis Prompt:</strong> <em>“I just finished [book]. Interrogate my takeaways with 5 sharp questions, link its thesis to 2 contrasting historians, and format a permanent Markdown note for my library.”</em></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. WHAT'S LEGIT, WHAT ISN'T -->
+  <section class="pb-sec" id="legit">
+    <div class="sec-kicker">13 · Signal vs. Noise</div>
+    <h2>What’s Legit, What Isn’t</h2>
+    <p class="sec-intro">A sharp green-flag vs. red-flag filter across every domain in this playbook.</p>
+
+    <div class="table-wrap searchable">
+      <table>
+        <thead><tr><th>Domain</th><th>Green Flags (Legit)</th><th>Red Flags (Skip / Unsafe)</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Sports Betting</strong></td>
+            <td class="green-flag">Regulated books, no-vig math, Closing Line Value (CLV) tracking, honest walk-forward backtests, quarter-Kelly discipline</td>
+            <td class="red-flag">Paid “guaranteed” picks, tout Discord/Telegram channels, “lock” parlays, unregulated offshore books, cherry-picked win-rate screenshots</td>
+          </tr>
+          <tr>
+            <td><strong>Gas Mask Collecting</strong></td>
+            <td class="green-flag">Verified original markings/date dials, documented provenance, closed auction comps, conservation-safe display stands</td>
+            <td class="red-flag">Reproductions sold as originals, re-dated/fake stamps, too-good-to-be-true listings, <strong>breathing through vintage filters</strong> (many old canisters contain asbestos or hazardous media—display only!)</td>
+          </tr>
+          <tr>
+            <td><strong>AI Tools &amp; Hype</strong></td>
+            <td class="green-flag">Direct frontier models (Claude, ChatGPT, Grok), local open-weight models, reproducible evals &amp; primary-source citations</td>
+            <td class="red-flag">Thin “AI wrapper” subscriptions, “undetectable AI” snake oil, $99 prompt-pack upsells, unverified hallucinated citations</td>
+          </tr>
+          <tr>
+            <td><strong>Web Scraping</strong></td>
+            <td class="green-flag">Public data, <code>robots.txt</code> &amp; ToS compliance, ETag/caching, polite rate limiting, Pydantic validation</td>
+            <td class="red-flag">Bypassing logins/paywalls, CAPTCHA-solving farms, harvesting private PII, ignoring explicit rate limits or ToS</td>
+          </tr>
+          <tr>
+            <td><strong>Genealogy</strong></td>
+            <td class="green-flag">Primary records (census, vital, parish, NARA), Genealogical Proof Standard, spelling-variant searches, DNA triangulation</td>
+            <td class="red-flag">Paid “family surname crest” shops (arms belonged to individuals, not surnames), unsourced copy-pasted online trees, over-interpreting noisy DNA ethnicity percentages</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 14. QUICK-START CHECKLIST -->
+  <section class="pb-sec" id="quickstart">
+    <div class="sec-kicker">14 · Action Plan</div>
+    <h2>Quick-Start Checklist (Your First 42 Minutes)</h2>
+    <div class="card searchable">
+      <ol>
+        <li><strong>Min 0–10:</strong> Paste your Plug-In Daily Rules into Claude, ChatGPT, and Grok, and drop <code>CLAUDE.md</code> / <code>AGENTS.md</code> into your scraper repo.</li>
+        <li><strong>Min 10–20:</strong> Try one 10-minute Grok win—either a live X OSINT query or scheduling your first Grok Bot (Tampa intel roles, want-list auctions, or Northern Lights fares).</li>
+        <li><strong>Min 20–30:</strong> Open your <a href="tree.html">Family Tree App</a>, rename Dad’s Line when ready, click “Dig Deeper” on a branch, and save your first free-archive lead.</li>
+        <li><strong>Min 30–37:</strong> Run the Scraper-to-Product kickoff interview prompt in Claude and jot down 3 questions to bring to Dad.</li>
+        <li><strong>Min 37–42:</strong> Check live NOAA Kp on the <a href="aurora.html">Aurora 2027–28 Tracker</a> and vote on your favorite snowy window for you, Dad, and Dylan!</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  document.querySelectorAll(".copy-card").forEach(card => {
+    const btn = card.querySelector(".copy-btn");
+    const pre = card.querySelector(".copy-body");
+    if (!btn || !pre) return;
+    btn.addEventListener("click", () => {
+      navigator.clipboard?.writeText(pre.textContent).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      }).catch(() => {});
+    });
+  });
+
+  const input = document.getElementById("pb-search");
+  const countEl = document.getElementById("search-count");
+  const items = [...document.querySelectorAll(".searchable")];
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) {
+      items.forEach(el => el.classList.remove("hidden-by-search"));
+      countEl.textContent = "All sections";
+      return;
+    }
+    let shown = 0;
+    items.forEach(el => {
+      const hit = el.textContent.toLowerCase().includes(q);
+      el.classList.toggle("hidden-by-search", !hit);
+      if (hit) shown++;
+    });
+    countEl.textContent = shown + " match" + (shown === 1 ? "" : "es");
+  });
+})();
+</script>
+</body>
+</html>
