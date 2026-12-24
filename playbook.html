@@ -120,7 +120,7 @@
   .pill-42 {
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
     background: rgba(46,230,166,0.14); border: 1px solid rgba(46,230,166,0.42);
-    color: var(--aurora-bright); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--aurora-bright); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
   }
   .top-links { display: flex; gap: 8px; flex-wrap: wrap; }
   .top-links a {
@@ -158,7 +158,7 @@
 
   .wrap { max-width: 1020px; margin: 0 auto; padding: 22px 16px 64px; }
   section.pb-sec { margin-bottom: 34px; scroll-margin-top: 118px; }
-  .sec-kicker { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--aurora-green); font-weight: 700; margin-bottom: 4px; }
+  .sec-kicker { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--aurora-green); font-weight: 700; margin-bottom: 4px; }
   section.pb-sec h2 {
     font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.65rem, 4.5vw, 2.2rem);
     color: var(--sky-deep); line-height: 1.15; margin-bottom: 8px;
@@ -179,7 +179,7 @@
   .card ul, .card ol { padding-left: 19px; margin-top: 6px; }
   .card li { margin-bottom: 4px; }
   .tag {
-    display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    display: inline-block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
     padding: 2px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--sky-mid); border: 1px solid var(--border);
   }
   .tag-home { background: rgba(20,158,115,0.12); color: #0E7253; border-color: rgba(20,158,115,0.3); }
@@ -203,10 +203,10 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     font-size: 12.5px; font-weight: 600;
   }
-  .paste-where { font-size: 11.5px; color: rgba(250,247,240,0.75); font-weight: 500; }
+  .paste-where { font-size: 12px; color: rgba(250,247,240,0.75); font-weight: 500; }
   .copy-btn {
     padding: 5px 11px; border-radius: 7px; border: 1px solid var(--gold);
-    background: rgba(226,185,111,0.16); color: var(--gold-light); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    background: rgba(226,185,111,0.16); color: var(--gold-light); font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .copy-btn:hover { background: var(--gold); color: #060E1B; }
   .copy-body {
@@ -219,7 +219,7 @@
   .table-wrap { overflow-x: auto; margin-bottom: 14px; border-radius: 12px; border: 1px solid var(--border); background: #FFF; }
   table { width: 100%; border-collapse: collapse; font-size: 13.2px; min-width: 560px; }
   th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { background: #0D1E35; color: var(--gold-light); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em; }
+  th { background: #0D1E35; color: var(--gold-light); font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; }
   .green-flag { color: #0E7253; font-weight: 600; }
   .red-flag { color: #B91C1C; font-weight: 600; }
 
@@ -1130,7 +1130,7 @@ Compare the strategic objectives, intelligence picture, and logistical constrain
         <tbody>
           <tr><td><code>CLAUDE.md</code> · <code>AGENTS.md</code></td><td>Full templates for scraper/data repos: stack and commands, scraping rules (robots/ToS, rate limits, retries and idempotency, no secrets, no personal data), data contracts, never-do list, and verify-before-done.</td></tr>
           <tr><td><code>/plan-feature</code></td><td>Plan files, data changes, edge cases, tests, and risks before any code changes.</td></tr>
-          <tr><td><code>/review</code></td><td>Strict senior review of your uncommitted changes, ranked by severity, without fixing anything.</td></tr>
+          <tr><td><code>/review-changes</code></td><td>Strict senior review of your uncommitted changes, ranked by severity, without fixing anything.</td></tr>
           <tr><td><code>/debug-root-cause</code></td><td>Reproduce, find the root cause, prove it with a failing test, then make the smallest fix.</td></tr>
           <tr><td><code>/new-spider</code></td><td>Check robots/ToS, prefer JSON or sitemaps, and scaffold a polite spider with tests.</td></tr>
           <tr><td><code>/data-contract-test</code></td><td>Propose a data contract for an output and test it against saved samples.</td></tr>

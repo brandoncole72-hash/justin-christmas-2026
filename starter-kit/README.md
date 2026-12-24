@@ -9,7 +9,7 @@ The working setup behind the playbook: project memory, slash commands, two revie
 | `CLAUDE.md` | Project memory for Claude Code: stack, commands, scraping rules (robots/ToS, rate limits, retries, idempotency, no secrets, no personal data), data contracts, never-do list, verify-before-done. |
 | `AGENTS.md` | The same rules for Codex. Keep the two in sync. |
 | `.claude/commands/plan-feature.md` | `/plan-feature [feature]`: plan files, data changes, edge cases, tests, and risks before any code changes. |
-| `.claude/commands/review.md` | `/review`: strict senior review of uncommitted changes, ranked by severity, no fixes. (Shadows the built-in `/review` alias with this stricter version.) |
+| `.claude/commands/review-changes.md` | `/review-changes`: strict senior review of uncommitted changes, ranked by severity, no fixes. (Named so it does not clash with the built-in `/review`.) |
 | `.claude/commands/debug-root-cause.md` | `/debug-root-cause [bug]`: reproduce, find the root cause, write a failing test, then fix. |
 | `.claude/commands/new-spider.md` | `/new-spider [source] [fields]`: check robots/ToS, prefer JSON/sitemaps, scaffold a polite spider with tests. |
 | `.claude/commands/data-contract-test.md` | `/data-contract-test [output]`: propose a contract, then test it against saved samples. |
