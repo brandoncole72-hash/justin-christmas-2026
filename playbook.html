@@ -276,6 +276,9 @@
   .card p, .sec-intro, .callout, .callout-opsec { max-width: 78ch; }
   /* inline text links: 44px tap area without changing layout */
   main a:not(.btn):not(.app-cta):not(.kit-btn), .card a, p a, li a, td a, a.ext { display: inline-block; line-height: 20px; padding-top: 12px; padding-bottom: 12px; margin-top: -12px; margin-bottom: -12px; }
+  /* WoW section: let long URLs, paths, and code wrap on phones */
+  #wow code, #wow .copy-body, #wow li, #wow td { overflow-wrap: anywhere; word-break: break-word; }
+  #wow .grid-2 > *, #wow .card, #wow .copy-card { min-width: 0; max-width: 100%; }
 </style>
 </head>
 <body>
@@ -288,6 +291,7 @@
         <a href="index.html">← Christmas Card</a>
         <a href="tree.html">Family Tree App</a>
         <a href="aurora.html">Aurora 2027–28 Tracker</a>
+        <a href="twilight.html">Twilight in Land O’&nbsp;Lakes</a>
         <a href="https://github.com/brandoncole72-hash/justin-christmas-2026/tree/main/starter-kit" target="_blank" rel="noopener">Starter Kit</a>
       </nav>
     </div>
@@ -315,6 +319,7 @@
       <a href="#maker">3D Print &amp; PC</a>
       <a href="#genealogy">Genealogy</a>
       <a href="#travel">Aurora 2027–28</a>
+      <a href="#wow">WoW Beyond Expert</a>
       <a href="#starter-kit">Starter Kit</a>
       <a href="#legit">What’s Legit</a>
       <a href="#quickstart">42-Min Start</a>
@@ -1073,6 +1078,267 @@ Compare the strategic objectives, intelligence picture, and logistical constrain
     </div>
   </section>
 
+
+  <!-- BEYOND EXPERT: WORLD OF WARCRAFT -->
+  <section class="pb-sec" id="wow">
+    <div class="sec-kicker">Beyond Expert · World of&nbsp;Warcraft</div>
+    <h2>Beyond Expert: World of&nbsp;Warcraft</h2>
+    <p class="sec-intro">For a longtime WoW player who thinks like a data engineer. Turn your logs, the auction house, and SimulationCraft into datasets you can query, and let Claude Code or ChatGPT write the glue code. Checked against retail <strong>Midnight, patch 12.1.7</strong> (December 2026); anything that only applies to Classic is labeled <span class="tag">Classic</span>. Addons and macros are allowed within Blizzard’s rules. Nothing here bots, automates inputs, or plays for you.</p>
+
+    <div class="callout"><strong>What changed in Midnight:</strong> Blizzard’s addon restrictions hide much of your combat state from addons (“secret” values). The original WeakAuras team never released a Midnight version, so on retail, WeakAuras-style custom Lua triggers only work through community forks such as M33kauras, and many old auras no longer work. Personal cooldown tracking now centers on Blizzard’s built-in Cooldown Manager. <span class="tag">Classic</span> WeakAuras is still supported on Classic versions.</div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card searchable">
+        <h3>1. Warcraft Logs API v2 → pandas</h3>
+        <ul>
+          <li>Create an API client at <strong>warcraftlogs.com/api/clients</strong>, then exchange the client ID and secret for a token at <code>https://www.warcraftlogs.com/oauth/token</code> (client-credentials flow).</li>
+          <li>Send GraphQL queries to <code>https://www.warcraftlogs.com/api/v2/client</code>. Useful fields on a report: <code>fights</code>, <code>table</code> and <code>events</code> (with <code>dataType</code> of <code>Casts</code>, <code>Buffs</code>, <code>DamageDone</code>, or <code>DamageTaken</code>), plus <code>rankings</code>.</li>
+          <li>Watch your hourly point budget with <code>rateLimitData { limitPerHour pointsSpentThisHour pointsResetIn }</code>.</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>2. Auction House Gold Pipeline</h3>
+        <ul>
+          <li>Blizzard Game Data API: commodities for the whole region at <code>/data/wow/auctions/commodities</code>, and per-realm auctions at <code>/data/wow/connected-realm/{connectedRealmId}/auctions</code>. Both use the <code>dynamic-{region}</code> namespace and a token from <code>https://oauth.battle.net/token</code>.</li>
+          <li>Auction data updates on a set interval (initially hourly), so polling faster than that wastes calls. Responses can exceed 10&nbsp;MB.</li>
+          <li><strong>Limits and terms:</strong> 36,000 requests per hour and 100 per second (going over returns HTTP 429). Blizzard’s API terms require a maximum 30-day TTL on stored API data, so keep raw snapshots on a rolling 30-day window.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head"><div>Warcraft Logs → pandas: your casts, buff uptime, and damage taken</div><button class="copy-btn" type="button">Copy</button></div>
+      <pre class="copy-body"># pip install requests pandas
+import os, requests, pandas as pd
+
+TOKEN_URL = "https://www.warcraftlogs.com/oauth/token"
+API_URL = "https://www.warcraftlogs.com/api/v2/client"
+
+def get_token():
+    r = requests.post(TOKEN_URL, data={"grant_type": "client_credentials"},
+                      auth=(os.environ["WCL_CLIENT_ID"], os.environ["WCL_CLIENT_SECRET"]), timeout=30)
+    r.raise_for_status()
+    return r.json()["access_token"]
+
+def gql(token, query, variables=None):
+    r = requests.post(API_URL, json={"query": query, "variables": variables or {}},
+                      headers={"Authorization": f"Bearer {token}"}, timeout=60)
+    r.raise_for_status()
+    body = r.json()
+    if "errors" in body:
+        raise RuntimeError(body["errors"])
+    return body["data"]
+
+QUERY = """
+query ($code: String!, $fight: [Int], $source: Int) {
+  reportData {
+    report(code: $code) {
+      fights(fightIDs: $fight) { id name startTime endTime kill }
+      casts: table(fightIDs: $fight, sourceID: $source, dataType: Casts)
+      buffs: table(fightIDs: $fight, sourceID: $source, dataType: Buffs)
+      taken: table(fightIDs: $fight, targetID: $source, dataType: DamageTaken)
+    }
+  }
+  rateLimitData { limitPerHour pointsSpentThisHour pointsResetIn }
+}
+"""
+
+def tables(code, fight_id, source_id):
+    rep = gql(get_token(), QUERY, {"code": code, "fight": [fight_id], "source": source_id})["reportData"]["report"]
+    fight = rep["fights"][0]
+    seconds = (fight["endTime"] - fight["startTime"]) / 1000
+    casts = pd.DataFrame(rep["casts"]["data"]["entries"])[["name", "total"]].rename(columns={"total": "casts"})
+    casts["casts_per_min"] = casts["casts"] / (seconds / 60)
+    buffs = pd.DataFrame(rep["buffs"]["data"]["entries"])
+    if "totalUptime" in buffs.columns:
+        buffs["uptime_pct"] = buffs["totalUptime"] / (seconds * 1000) * 100
+        buffs = buffs[["name", "uptime_pct"]].sort_values("uptime_pct", ascending=False)
+    else:  # table JSON is not formally schema-typed; show what came back
+        print("Buff columns:", list(buffs.columns))
+    taken = pd.DataFrame(rep["taken"]["data"]["entries"])[["name", "total"]].rename(columns={"total": "damage_taken"})
+    return casts.sort_values("casts", ascending=False), buffs, taken.sort_values("damage_taken", ascending=False)
+
+if __name__ == "__main__":
+    # Report code is the ID in the report URL; source ID is your player’s ID inside that report.
+    for df in tables("YOUR_REPORT_CODE", 1, 1):
+        print(df.to_string(index=False), "\n")</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head"><div>AI prompt: compare my parse with top parses</div><button class="copy-btn" type="button">Copy</button></div>
+      <pre class="copy-body">I’m a [spec] in retail WoW Midnight. Attached are three CSVs from the Warcraft Logs API for [boss], [difficulty]:
+1) my casts per minute, 2) my buff uptime %, 3) my damage taken by ability,
+plus the same three tables for 3–5 top-ranked parses of the same spec and boss (same fight length ±10%).
+- Compare casts per minute ability by ability and flag any gap over 10%.
+- Compare buff uptime and name the buffs where I lose the most time.
+- Separate avoidable damage taken from unavoidable raid damage where the ability names make that clear.
+- Give me the 3 highest-impact fixes, ranked, with the evidence for each.
+Don’t invent numbers that aren’t in the files. If a column is missing, say so.</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head"><div>Auction house snapshot → price history → anomaly flags</div><button class="copy-btn" type="button">Copy</button></div>
+      <pre class="copy-body"># pip install requests pandas
+# Hourly job (cron/Task Scheduler). Keeps a rolling 30-day history to follow Blizzard’s API data TTL.
+import os, time, requests, pandas as pd
+
+REGION = "us"
+DATA = "ah_commodities.parquet"
+KEEP_DAYS = 30
+
+def token():
+    r = requests.post("https://oauth.battle.net/token", data={"grant_type": "client_credentials"},
+                      auth=(os.environ["BNET_CLIENT_ID"], os.environ["BNET_CLIENT_SECRET"]), timeout=30)
+    r.raise_for_status()
+    return r.json()["access_token"]
+
+def snapshot():
+    url = f"https://{REGION}.api.blizzard.com/data/wow/auctions/commodities"
+    for attempt in range(4):
+        r = requests.get(url, params={"namespace": f"dynamic-{REGION}"},
+                         headers={"Authorization": f"Bearer {token()}"}, timeout=120)
+        if r.status_code == 429:
+            time.sleep(2 ** attempt)
+            continue
+        r.raise_for_status()
+        break
+    rows = r.json()["auctions"]
+    df = pd.DataFrame({"item_id": [a["item"]["id"] for a in rows],
+                       "price": [a["unit_price"] for a in rows],   # copper
+                       "quantity": [a["quantity"] for a in rows]})
+    # Cheapest listing and total supply per commodity
+    g = df.groupby("item_id").agg(min_price=("price", "min"), supply=("quantity", "sum")).reset_index()
+    g["snapshot_utc"] = pd.Timestamp.utcnow()
+    return g
+
+def update():
+    hist = pd.read_parquet(DATA) if os.path.exists(DATA) else pd.DataFrame()
+    hist = pd.concat([hist, snapshot()], ignore_index=True)
+    cutoff = pd.Timestamp.utcnow() - pd.Timedelta(days=KEEP_DAYS)
+    hist = hist[hist["snapshot_utc"] >= cutoff]
+    hist.to_parquet(DATA, index=False)
+    return hist
+
+def anomalies(hist, z=2.5):
+    # Flag items whose current cheapest price is far below their own 30-day median
+    stats = hist.groupby("item_id")["min_price"].agg(["median", "std"]).reset_index()
+    latest = hist.sort_values("snapshot_utc").groupby("item_id").tail(1)
+    m = latest.merge(stats, on="item_id")
+    m["z"] = (m["min_price"] - m["median"]) / m["std"].replace(0, pd.NA)
+    m["pct_of_median"] = m["min_price"] / m["median"] * 100
+    return m[m["z"] <= -z].sort_values("z")
+
+if __name__ == "__main__":
+    h = update()
+    print(anomalies(h).head(25).to_string(index=False))</pre>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card searchable">
+        <h3>3. Addons and Custom Lua with AI</h3>
+        <ul>
+          <li>An addon is a folder in <code>World of Warcraft\_retail_\Interface\AddOns\YourAddon\</code> with <code>YourAddon.toc</code> plus Lua files. The TOC and folder names must match. For patch 12.1.7 the TOC uses <code>## Interface: 120107</code>.</li>
+          <li>Use Warcraft Wiki (the former Wowpedia) as the source of truth for API names, and paste the wiki page into the chat so the AI doesn’t invent functions.</li>
+          <li>Turn on Lua errors with <code>/console scriptErrors 1</code> so you can see what broke.</li>
+          <li><span class="tag">Classic</span> WeakAuras custom triggers: the same workflow applies, and Classic still supports WeakAuras.</li>
+        </ul>
+      </div>
+      <div class="card searchable">
+        <h3>4. SimulationCraft</h3>
+        <ul>
+          <li>Install the SimulationCraft addon, type <code>/simc</code> in game, and copy the profile. Paste it into the SimC GUI or save it as <code>name.simc</code> for the command line.</li>
+          <li>Use profilesets to compare talent builds or gear in one run, and scale factors to see which stat is worth the most right now.</li>
+          <li>Have AI read the HTML or JSON report, but make it quote the report’s own numbers and error margins.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head"><div>Small addon skeleton + AI prompt for Lua</div><button class="copy-btn" type="button">Copy</button></div>
+      <pre class="copy-body">-- File: Interface\AddOns\JustinTools\JustinTools.toc
+## Interface: 120107
+## Title: JustinTools
+## Notes: Small personal utilities
+## Version: 1.0.0
+JustinTools.lua
+
+-- File: Interface\AddOns\JustinTools\JustinTools.lua
+local frame = CreateFrame("Frame")
+frame:RegisterEvent("PLAYER_LOGIN")
+frame:SetScript("OnEvent", function(self, event)
+  print("JustinTools loaded. SpellQueueWindow = " .. tostring(GetCVar("SpellQueueWindow")))
+end)
+
+[AI PROMPT — Claude Code or ChatGPT]
+Write a small retail WoW Midnight (patch 12.1.7) addon: a TOC and one Lua file.
+Goal: [describe the out-of-combat utility, e.g., a movable panel listing my professions’ cooldowns].
+Rules:
+- Use only API functions documented on Warcraft Wiki; cite the wiki page for each API you use.
+- Midnight hides some combat values from addons ("secret values"). Don’t read combat state; if the goal needs it, tell me and suggest the built-in Cooldown Manager instead.
+- No automation of combat, targeting, or input.
+- Explain each function in one line, and tell me how to test it and what /console scriptErrors 1 would show if it fails.</pre>
+    </div>
+
+    <div class="copy-card searchable">
+      <div class="copy-head"><div>AI prompt: interpret SimulationCraft results</div><button class="copy-btn" type="button">Copy</button></div>
+      <pre class="copy-body">Attached is my SimulationCraft report for my [spec] ([fight style], [minutes] min, [targets] target(s)).
+1. List the stat weights (scale factors) in order, with their error margins, and say which differences are within error.
+2. If the report includes profilesets, rank the talent builds or gear sets by mean DPS and flag any whose difference is smaller than the combined error.
+3. Point out assumptions in the profile (fight style, buffs, consumables) that could change the ranking.
+4. Give a short recommendation for my next upgrade or talent swap.
+Only use numbers that appear in the report.</pre>
+    </div>
+
+    <div class="card searchable">
+      <h3>5. Advanced Macro Tricks</h3>
+      <ul>
+        <li><strong>Modifier conditionals:</strong> <code>[mod:shift]</code>, <code>[mod:ctrl]</code>, <code>[mod:alt]</code>, and <code>[nomod]</code> pick a different spell or target depending on the key you hold.</li>
+        <li><strong>Unit targets:</strong> <code>[@mouseover]</code> casts on the unit under your mouse; <code>[@cursor]</code> places a ground-targeted spell right at the cursor; <code>[@focus]</code> and <code>[@player]</code> also work.</li>
+        <li><strong>Help or harm:</strong> <code>/cast [help] Renew; [harm] Shadow Word: Pain</code> chooses based on your target.</li>
+        <li><strong>/stopmacro</strong> ends the macro early, which is useful for fall-through logic, for example <code>/stopmacro [@focus, noexists]</code>.</li>
+        <li><strong>/castsequence</strong> reset rules: <code>reset=n/target/combat/shift/alt/ctrl</code>. Here <em>n</em> is seconds since the macro was last pressed, not since the first spell.</li>
+        <li><strong>/run and /dump:</strong> <code>/dump GetCVar("SpellQueueWindow")</code> prints a value in chat, and <code>/run</code> executes a line of Lua.</li>
+      </ul>
+      <pre class="copy-body" style="margin-top:8px;border-radius:10px;">/cast [@mouseover, help] [ ] YourHeal
+/cast [@cursor] YourGroundSpell
+/castsequence reset=target/combat SpellOne, SpellTwo, SpellThree
+/focus [@focus, noharm] [@focus, dead] [modifier]
+/stopmacro [@focus, noexists]
+/cast [@focus] YourCrowdControl</pre>
+    </div>
+
+    <div class="table-wrap searchable">
+      <table>
+        <thead><tr><th>Setting / CVar</th><th>How to check or set</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>SpellQueueWindow</strong></td><td><code>/dump GetCVar("SpellQueueWindow")</code> · <code>/console SpellQueueWindow 400</code></td><td>How early (ms) your next spell can be pressed and still fire the moment the current cast or GCD ends. Default 400, range 0–400. Never set it below your latency.</td></tr>
+          <tr><td><strong>cameraDistanceMaxZoomFactor</strong></td><td><code>/console cameraDistanceMaxZoomFactor 2.6</code></td><td>Maximum camera zoom-out distance. Default 1.9; the documented range is 1 to 2.6.</td></tr>
+          <tr><td><strong>ActionButtonUseKeyDown</strong></td><td><code>/dump GetCVar("ActionButtonUseKeyDown")</code></td><td>Triggers action buttons when the key goes down instead of when it’s released. Default 1.</td></tr>
+          <tr><td><strong>countdownForCooldowns</strong></td><td><code>/console countdownForCooldowns 1</code></td><td>Shows a number countdown instead of the radial swipe on action-button cooldowns.</td></tr>
+          <tr><td><strong>enableMouseoverCast</strong></td><td><code>/dump GetCVar("enableMouseoverCast")</code></td><td>Built-in mouseover casting, optionally with a modifier key. Default 0.</td></tr>
+          <tr><td><strong>scriptErrors</strong></td><td><code>/console scriptErrors 1</code></td><td>Shows Lua errors, which is essential when debugging your own addons.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sec-intro">Reset any CVar with <code>/console cvar_default CVarName</code>. Secure CVars can’t be changed in combat.</p>
+
+    <div class="copy-card searchable">
+      <div class="copy-head"><div>6. Grok Bot routine: patch notes, hotfixes, and class tuning</div><button class="copy-btn" type="button">Copy</button></div>
+      <pre class="copy-body">NAME: WoW Patch &amp; Class Tuning Watcher
+SCHEDULE: Daily at 6:00 PM Eastern, plus a check on Tuesday afternoon (NA patch day)
+SCOPE: Retail WoW Midnight, my main: [class] [spec]
+SOURCES: Official World of Warcraft news (patch notes, hotfix blog, class tuning posts), PTR notes for upcoming patches such as 12.2.
+
+Each run:
+- Look for new or updated patch notes, hotfixes, and class tuning since the last run.
+- Keep only items that affect my class/spec, my role, or my raid/Mythic+ content.
+- For each item: quote the change, link the official source, give the date, and explain in 1–2 lines what it likely means for my talents, stats, or rotation.
+- If a change affects SimulationCraft assumptions, suggest rerunning /simc.
+- If nothing relevant changed, send nothing.
+Never use unofficial leak sites as the only source.</pre>
+    </div>
+  </section>
+
   <!-- 12. READING & NORTHERN LIGHTS 2027-28 -->
   <section class="pb-sec" id="travel">
     <div class="sec-kicker">12 · Reading &amp; Seeing the World</div>
@@ -1101,6 +1367,7 @@ Compare the strategic objectives, intelligence picture, and logistical constrain
           <li><strong>Reading Forecasts:</strong> Track NOAA SWPC <strong>Kp index</strong> (Kp 3+ works under the auroral oval; Kp 5+ = storm) alongside local <strong>cloud-cover maps</strong> (clear sky beats high Kp under clouds).</li>
         </ul>
         <a class="app-cta" href="aurora.html">Open Live Aurora 2027–28 Tracker →</a>
+        <p style="margin-top:10px;">Closer to home, the <a href="twilight.html"><strong>Twilight in Land O’&nbsp;Lakes</strong></a> page shows tonight’s sunset, golden hour, and twilight stages, plus the best evenings this week to sit outside.</p>
       </div>
       <div class="card searchable">
         <h3>Independent History Trips &amp; Active Reading</h3>
