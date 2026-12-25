@@ -202,6 +202,9 @@
   /* Bottom Panels: Free Sources + Ancestry Burst Queue */
   .bottom-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
   @media (min-width: 820px) { .bottom-grid { grid-template-columns: 1fr 1fr; } }
+  /* Let the bottom panels shrink to the screen on narrow phones (grid items default to min-width:auto) */
+  .bottom-grid > .panel { min-width: 0; }
+  .bottom-grid input { min-width: 0; }
   .panel { background: var(--sky-card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
   .panel h3 { font-family: 'Cinzel', serif; font-size: 15px; color: var(--gold-light); margin-bottom: 8px; }
   .source-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }

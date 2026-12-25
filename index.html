@@ -268,6 +268,9 @@
     text-shadow: 0 2px 24px rgba(46, 230, 166, 0.2);
   }
   h1.greeting-title span { color: var(--gold-light); }
+  /* Keep "Merry Christmas," together so the title never leaves "Merry" alone on a line */
+  h1.greeting-title .title-lead { white-space: nowrap; color: inherit; }
+  @media (max-width: 339px) { h1.greeting-title { font-size: 2rem; } }
 
   .gold-rule {
     display: flex;
@@ -644,7 +647,7 @@
       </div>
     </div>
 
-    <h1 class="greeting-title reveal" data-step="2">Merry Christmas, <span>Justin</span></h1>
+    <h1 class="greeting-title reveal" data-step="2"><span class="title-lead">Merry Christmas,</span> <span>Justin</span></h1>
 
     <div class="gold-rule reveal" data-step="2"><span class="gold-diamond"></span></div>
 
