@@ -279,6 +279,15 @@
   /* WoW section: let long URLs, paths, and code wrap on phones */
   #wow code, #wow .copy-body, #wow li, #wow td { overflow-wrap: anywhere; word-break: break-word; }
   #wow .grid-2 > *, #wow .card, #wow .copy-card { min-width: 0; max-width: 100%; }
+
+  /* Little-known tips section */
+  #hidden-tips .tips-list { list-style: none; padding: 12px 14px; margin: 0; background: var(--surface); }
+  #hidden-tips .tips-list li { font-family: 'Inter', sans-serif; font-size: 13.8px; line-height: 1.55; color: var(--ink-soft); padding: 7px 0 7px 22px; position: relative; border-bottom: 1px dashed rgba(201,154,69,0.28); white-space: normal; }
+  #hidden-tips .tips-list li:last-child { border-bottom: none; }
+  #hidden-tips .tips-list li::before { content: "✦"; position: absolute; left: 2px; top: 7px; color: var(--gold); font-size: 12px; }
+  #hidden-tips .tips-list code { font-size: 12.4px; }
+  #hidden-tips .tips-list a { color: #0E7253; font-weight: 600; }
+  #hidden-tips .tips-group { margin-bottom: 14px; }
 </style>
 </head>
 <body>
@@ -311,6 +320,7 @@
       <a href="#daily-rules">Plug-In Rules</a>
       <a href="#try-grok">Why Try Grok</a>
       <a href="#six-tools">Six Playbooks</a>
+      <a href="#hidden-tips">Hidden Tips</a>
       <a href="#scraping">Genius Scraping</a>
       <a href="#product">Scraper → Product</a>
       <a href="#intel-career">Intel Career</a>
@@ -584,6 +594,69 @@ Build [feature], but teach me as you go: before each change, explain what you're
 
 [4. I WRITE, YOU COACH]
 I want to write [feature] myself. Give me the plan and the first step only. When I say done, review my code, point out problems as hints (not fixes), then give me the next step.</pre>
+    </div>
+  </section>
+
+  <!-- LITTLE-KNOWN TIPS & HIDDEN SHORTCUTS -->
+  <section class="pb-sec" id="hidden-tips">
+    <div class="sec-kicker">Power-User Shortcuts · Checked December 2026</div>
+    <h2>Little-Known Tips &amp; Hidden&nbsp;Shortcuts</h2>
+    <p class="sec-intro">Small moves that most people never find, grouped by tool. Each group has a Copy button so you can paste the list into your notes. Features change fast, so if a menu name looks different, check the tool’s current help pages.</p>
+
+    <div class="copy-card tips-group searchable">
+      <div class="copy-head"><div>Claude &amp; Claude Code</div><button class="copy-btn" type="button">Copy</button></div>
+      <ul class="copy-body tips-list">
+        <li><strong><code>/compact [instructions]</code>:</strong> tell the summary what to keep, e.g. <code>/compact keep the schema decisions and failing tests</code>.</li>
+        <li><strong><code>/context</code>:</strong> see what is filling the context window before you decide to compact or <code>/clear</code>.</li>
+        <li><strong><code>/btw</code>:</strong> ask a side question without adding it to the conversation history.</li>
+        <li><strong><code>/branch</code>:</strong> branch the current conversation to try a different direction without losing the original.</li>
+        <li><strong><code>ultrathink</code>:</strong> type it anywhere in a prompt to raise just that turn to xhigh effort on supported models.</li>
+        <li><strong><code>Option/Alt + T</code>:</strong> toggle extended thinking for the current Claude Code session.</li>
+        <li><strong>Headless runs:</strong> <code>claude -p "summarize" --output-format json</code> works in scripts, and you can pipe data in: <code>cat log.txt | claude -p "explain the root cause"</code>.</li>
+        <li><strong>Structured output:</strong> add <code>--json-schema</code> with <code>--output-format json</code> to get JSON that matches your schema in <code>structured_output</code>.</li>
+        <li><strong>Resume a branch:</strong> <code>claude --resume &lt;id&gt; --fork-session</code> continues an earlier session under a new session ID, leaving the original intact.</li>
+        <li><strong><code>Ctrl+S</code>:</strong> stash the prompt you’re typing; press it again on an empty prompt to bring it back.</li>
+        <li><strong><code>Ctrl+R</code>:</strong> reverse-search your earlier prompts. <code>Ctrl+B</code> sends a running command or agent to the background.</li>
+        <li><strong><code>/output-style concise</code>:</strong> switch Claude Code to shorter replies for a whole session.</li>
+        <li><strong>Claude chat, past chats:</strong> on paid plans, ask “What did we discuss about [topic]?” and Claude searches your earlier conversations.</li>
+        <li><strong>Already covered:</strong> rewind (<code>Esc Esc</code>), plan mode, <code>@file</code>, subagents, hooks, Projects, and Artifacts are in <a href="#six-tools">The Six Tool Playbooks</a>.</li>
+      </ul>
+    </div>
+
+    <div class="copy-card tips-group searchable">
+      <div class="copy-head"><div>ChatGPT &amp; Codex</div><button class="copy-btn" type="button">Copy</button></div>
+      <ul class="copy-body tips-list">
+        <li><strong>Temporary chat:</strong> stays out of your history. Before your first message, pick <em>Unpersonalized</em> to also turn off memory and custom instructions for that chat.</li>
+        <li><strong>Memory controls:</strong> in Settings → Memory you can review saved memories, and turn off “Reference saved memories” or “Reference chat history.”</li>
+        <li><strong>Project-only memory:</strong> a ChatGPT project can keep its memory inside the project, so unrelated chats don’t bleed into your thesis or scraper&nbsp;work.</li>
+        <li><strong>Deep Research plan:</strong> edit the proposed research plan before it starts, limit sources to specific sites or uploaded files, and interrupt mid-run to refocus.</li>
+        <li><strong>Scheduled tasks:</strong> ask ChatGPT to run a recurring task in the background, then review active, paused, and completed tasks under <em>Scheduled</em>.</li>
+        <li><strong>Shortcut list:</strong> in the ChatGPT desktop app, <code>Ctrl + /</code> (Windows) or <code>⌘ + /</code> (Mac) opens the keyboard shortcuts.</li>
+        <li><strong>Codex <code>AGENTS.md</code> scoping:</strong> <code>~/.codex/AGENTS.md</code> applies everywhere; from the repo root down to your folder, closer files are added later and override earlier ones.</li>
+        <li><strong>Codex read-only:</strong> use <code>/permissions</code> to switch to read-only when you want Codex to plan or explain without changing files.</li>
+      </ul>
+    </div>
+
+    <div class="copy-card tips-group searchable">
+      <div class="copy-head"><div>Grok &amp; Grok Bots</div><button class="copy-btn" type="button">Copy</button></div>
+      <ul class="copy-body tips-list">
+        <li><strong>X search by account:</strong> <code>from:usfedu</code> shows posts from one account. Leave off the @.</li>
+        <li><strong>X search by date:</strong> <code>since:2026-12-01 until:2026-12-15</code> narrows results to a window (the until date itself isn’t included).</li>
+        <li><strong>X search by engagement:</strong> <code>min_faves:100</code> keeps posts with at least 100 likes; add <code>lang:en</code> or <code>filter:verified</code> to narrow further.</li>
+        <li><strong>Ask for sources:</strong> say “search the web and X, and list the source links,” then check that the answer actually cites them.</li>
+        <li><strong>Grok Bot memory:</strong> each Bot keeps its own memory. Ask it to remember a rule, fix it, or forget it, and keep logins in Vault, not memory.</li>
+        <li><strong>Routine rules:</strong> tell a routine to report only what changed since the last run and to stay quiet when nothing changed, and use <em>Test</em> before relying on it. See <a href="#six-tools">Delta-Only Automation</a>.</li>
+      </ul>
+    </div>
+
+    <div class="copy-card tips-group searchable">
+      <div class="copy-head"><div>Cross-Tool Habits</div><button class="copy-btn" type="button">Copy</button></div>
+      <ul class="copy-body tips-list">
+        <li><strong>Paste data as data:</strong> give tables as CSV, JSON, or Markdown instead of screenshots when exact values matter.</li>
+        <li><strong>Rubric first, then grade:</strong> ask for a scoring rubric, then ask the model to grade your draft against it and fix the lowest scores.</li>
+        <li><strong>High-stakes checks:</strong> draft in one model and red-team in another. See <a href="#operating">Dual-Model Verification</a>.</li>
+        <li><strong>OPSEC:</strong> never paste CUI or employer-confidential data into cloud AI. See the <a href="#operating">OPSEC rule</a>.</li>
+      </ul>
     </div>
   </section>
 
