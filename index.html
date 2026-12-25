@@ -408,6 +408,8 @@
     color: var(--gold-light); font-size: 12px; font-weight: 600; cursor: pointer;
   }
   .hud-btn:hover { background: rgba(226, 185, 111, 0.16); }
+  .hud-btn.sound-toggle { font-size: 17px; line-height: 1; padding: 6px 8px; min-width: 44px; min-height: 44px; }
+  .sound-note { margin: 8px 2px 0; font-size: 11.5px; line-height: 1.4; color: rgba(250, 247, 240, 0.62); }
 
   .xp-wrap { margin-top: 10px; }
   .xp-meta { display: flex; justify-content: space-between; font-size: 12px; color: rgba(245, 220, 164, 0.85); margin-bottom: 4px; }
@@ -683,6 +685,7 @@
           </div>
         </div>
         <div class="hud-btns">
+          <button class="hud-btn sound-toggle" id="btn-sound-toggle" type="button" aria-label="Mute quest sounds" aria-pressed="false" title="Sound">🔊</button>
           <button class="hud-btn" id="btn-reset-quests" type="button">Reset</button>
           <button class="hud-btn" id="btn-close-quests" type="button">Back to Card</button>
         </div>
@@ -718,6 +721,7 @@
           <strong>Nova (Cat Companion):</strong> “Purr… Six quests await across the realm. Clear them all to chart our flight path to the Northern Lights!”
         </div>
       </div>
+      <p class="sound-note" id="sound-note">🔊 Sound on · tap the speaker to mute (iPhone: flip off silent mode)</p>
     </div>
 
     <div class="map-panel">
@@ -1092,6 +1096,17 @@
     spawnFloat("+100 XP");
     const allDone = state.completed.length >= QUESTS.length;
     showAchievement(allDone ? "Aurora Voyager — Level 42" : q.ach, "Loot: " + q.loot.name, allDone ? 42 : 10);
+    sfx("achievement", null, 0.05);
+    sfx("loot", q.loot.rarity, 0.55);
+    sfx("meow", null, 1.05);
+    if (wasNew) {
+      sfx("levelUp", null, 0.3);
+      sfx("whoosh", null, allDone ? 0.9 : 1.5);
+    }
+    if (allDone && wasNew) {
+      sfx("loot", "legendary", 2.0);
+      sfx("finale", null, 2.6);
+    }
     if (wasNew) showLevelBeam(allDone ? "LEVEL 42 — AURORA UNLOCKED!" : "LEVEL UP!");
   }
 
@@ -1107,6 +1122,7 @@
     activeQuestId = id;
     const q = QUESTS.find(x => x.id === id);
     document.getElementById("arena-title").textContent = q.title;
+    sfx("questOpen");
     document.getElementById("arena").classList.add("active");
     document.getElementById("quest-log-panel").style.display = "none";
     const body = document.getElementById("arena-body");
@@ -1246,7 +1262,8 @@
       rolls.push(knocked);
       pinsStanding -= knocked;
 
-      if (knocked === 10 && ballInFrame === 0) spawnFloat("STRIKE! X");
+      sfx("pinCrash");
+      if (knocked === 10 && ballInFrame === 0) { spawnFloat("STRIKE! X"); sfx("strike", null, 0.3); }
       else if (pinsStanding === 0 && ballInFrame === 1) spawnFloat("SPARE! /");
 
       if (frame < 9) {
@@ -1278,6 +1295,7 @@
     rollBtn.addEventListener("click", () => {
       if (rolling) return;
       rollBtn.disabled = true; rolling = true; ballY = 165;
+      sfx("bowlRoll");
       ballX = 110 + aimX * 200; targetX = 155 + aimX * 110;
     });
 
@@ -1310,16 +1328,19 @@
         const val = inp.value.trim().toLowerCase().replace(/['’]/g, "");
         if (val === s.answer) {
           btn.disabled = true;
+          sfx("unlock");
           runCastBar("Decoding Cipher Stage " + (step + 1) + "…", 650, () => {
+            sfx("cipherSuccess");
             spawnFloat(step === 2 ? "42!" : "DECODED!");
             step++;
             if (step >= stages.length) completeQuest("cipher");
             else renderStage();
           });
-        } else msg.textContent = "Not quite—check the hint and try again.";
+        } else { msg.textContent = "Not quite—check the hint and try again."; sfx("wrong"); }
       }
       btn.addEventListener("click", submit);
       inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+      inp.addEventListener("input", () => sfx("keyClick"));
       inp.focus();
     }
     renderStage();
@@ -1367,7 +1388,8 @@
       const left = Math.max(prev.x, nozzleX);
       const right = Math.min(prev.x + prev.w, nozzleX + prev.w);
       const overlap = right - left;
-      if (overlap < 24) { status.textContent = "Layer missed—re-homing nozzle! Try again."; return; }
+      if (overlap < 24) { status.textContent = "Layer missed—re-homing nozzle! Try again."; sfx("wrong"); return; }
+      sfx("stepper");
       layers.push({ x: left, w: Math.max(46, overlap) });
       spawnFloat("LAYER " + (layers.length - 1));
       speed += 0.35;
@@ -1403,14 +1425,16 @@
         picks[si] = oi;
         body.querySelectorAll('.mg-choice[data-si="' + si + '"]').forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
+        sfx("partSnap");
       });
     });
 
     document.getElementById("pc-boot").addEventListener("click", () => {
       const msg = document.getElementById("pc-msg");
-      if (picks.some(p => p === null)) { msg.textContent = "Pick a part for every slot first."; return; }
-      if (!picks.every((oi, si) => slots[si].options[oi].ok)) { msg.textContent = "POST beep error! Check socket, DDR5 generation, and PSU wattage."; return; }
+      if (picks.some(p => p === null)) { msg.textContent = "Pick a part for every slot first."; sfx("wrong"); return; }
+      if (!picks.every((oi, si) => slots[si].options[oi].ok)) { msg.textContent = "POST beep error! Check socket, DDR5 generation, and PSU wattage."; sfx("wrong"); return; }
       msg.textContent = "";
+      sfx("powerOn"); sfx("bootChime", null, 0.85);
       runCastBar("Running BIOS POST & Memory Training…", 800, () => { spawnFloat("CLEAN POST!"); completeQuest("workshop"); });
     });
   }
@@ -1433,9 +1457,10 @@
       body.querySelectorAll(".mg-choice").forEach(b => {
         b.addEventListener("click", () => {
           if (Number(b.dataset.i) === cur.ans) {
+            sfx("correct");
             spawnFloat("CORRECT!"); idx++;
             if (idx >= qs.length) completeQuest("warroom"); else renderQ();
-          } else document.getElementById("wr-msg").textContent = "Not that one—re-check the historical record and try again.";
+          } else { document.getElementById("wr-msg").textContent = "Not that one—re-check the historical record and try again."; sfx("wrong"); }
         });
       });
     }
@@ -1465,10 +1490,360 @@
 
     document.getElementById("arc-submit").addEventListener("click", () => {
       const ok = document.getElementById("arc-1").value === "ca" && document.getElementById("arc-2").value === "var" && document.getElementById("arc-3").value === "lib";
-      if (!ok) { document.getElementById("arc-msg").textContent = "Double-check your three archive matches."; return; }
+      if (!ok) { document.getElementById("arc-msg").textContent = "Double-check your three archive matches."; sfx("wrong"); return; }
+      sfx("stamp");
       runCastBar("Indexing Parish & Census Records…", 650, () => completeQuest("archives"));
     });
   }
+
+
+  // ===== Quest Log Sound: original synthesis with the Web Audio API (no audio files) =====
+  const SOUND_KEY = "justin_christmas_2026_sound_muted_v1";
+  let soundMuted = false;
+  try { soundMuted = localStorage.getItem(SOUND_KEY) === "1"; } catch (e) {}
+  let actx = null, masterBus = null;
+  const noiseCache = new WeakMap();
+  const soundLog = [];
+
+  function makeNoise(ctx) {
+    if (noiseCache.has(ctx)) return noiseCache.get(ctx);
+    const len = Math.floor(ctx.sampleRate * 2);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let seed = 424242;
+    for (let i = 0; i < len; i++) { seed = (seed * 16807) % 2147483647; d[i] = (seed / 1073741823.5) - 1; }
+    noiseCache.set(ctx, buf);
+    return buf;
+  }
+
+  function env(g, t, peak, attack, dur, hold) {
+    const p = Math.max(0.0002, peak);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(p, t + Math.max(0.003, attack));
+    if (hold) g.gain.setValueAtTime(p, t + Math.max(attack, hold));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+
+  // tone: oscillator with optional pitch glide, filter and vibrato
+  function tone(ctx, dest, t, o) {
+    const osc = ctx.createOscillator();
+    osc.type = o.type || "sine";
+    osc.frequency.setValueAtTime(o.f, t);
+    if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || o.dur));
+    if (o.vib) {
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = o.vib; lg.gain.value = o.vibDepth || 8;
+      lfo.connect(lg); lg.connect(osc.frequency);
+      lfo.start(t); lfo.stop(t + o.dur + 0.05);
+    }
+    const g = ctx.createGain();
+    env(g, t, o.gain == null ? 0.15 : o.gain, o.attack == null ? 0.008 : o.attack, o.dur, o.hold);
+    let head = osc;
+    if (o.filter) {
+      const f = ctx.createBiquadFilter();
+      f.type = o.filter; f.Q.value = o.q || 1;
+      f.frequency.setValueAtTime(o.cut || 1200, t);
+      if (o.cut2) f.frequency.exponentialRampToValueAtTime(o.cut2, t + o.dur);
+      osc.connect(f); head = f;
+    }
+    head.connect(g); g.connect(dest);
+    osc.start(t); osc.stop(t + o.dur + 0.05);
+  }
+
+  // noise burst through a filter, optional sweep
+  function noise(ctx, dest, t, o) {
+    const src = ctx.createBufferSource();
+    src.buffer = makeNoise(ctx);
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = o.filter || "bandpass"; f.Q.value = o.q || 1;
+    f.frequency.setValueAtTime(o.cut || 1000, t);
+    if (o.cut2) f.frequency.exponentialRampToValueAtTime(o.cut2, t + o.dur);
+    const g = ctx.createGain();
+    env(g, t, o.gain == null ? 0.15 : o.gain, o.attack == null ? 0.005 : o.attack, o.dur, o.hold);
+    src.connect(f); f.connect(g); g.connect(dest);
+    if (o.trem) {
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = o.trem; lg.gain.value = (o.gain || 0.15) * 0.45;
+      lfo.connect(lg); lg.connect(g.gain);
+      lfo.start(t); lfo.stop(t + o.dur + 0.05);
+    }
+    src.start(t, Math.random() * 0.5); src.stop(t + o.dur + 0.05);
+  }
+
+  function bell(ctx, dest, t, f, dur, gain) {
+    tone(ctx, dest, t, { f: f, dur: dur, gain: gain, attack: 0.004, type: "sine" });
+    tone(ctx, dest, t, { f: f * 2.01, dur: dur * 0.55, gain: gain * 0.28, attack: 0.003, type: "sine" });
+    tone(ctx, dest, t, { f: f * 3.0, dur: dur * 0.3, gain: gain * 0.1, attack: 0.003, type: "sine" });
+  }
+
+  const SYNTH = {
+    click(ctx, d, t) {
+      tone(ctx, d, t, { f: 1250, f2: 900, dur: 0.055, gain: 0.07, attack: 0.003, type: "sine" });
+      noise(ctx, d, t, { cut: 3200, dur: 0.025, gain: 0.025, q: 1.2 });
+    },
+    questOpen(ctx, d, t) {
+      noise(ctx, d, t, { cut: 900, cut2: 3200, dur: 0.22, gain: 0.16, attack: 0.05, q: 0.8 });
+      noise(ctx, d, t + 0.16, { cut: 2600, cut2: 1100, dur: 0.2, gain: 0.1, attack: 0.02, q: 0.9 });
+    },
+    bowlRoll(ctx, d, t) {
+      noise(ctx, d, t, { filter: "lowpass", cut: 260, cut2: 140, dur: 0.62, gain: 0.32, attack: 0.08, hold: 0.45, trem: 11 });
+      tone(ctx, d, t, { f: 72, f2: 58, dur: 0.6, gain: 0.12, attack: 0.08, hold: 0.42, type: "sine" });
+    },
+    pinCrash(ctx, d, t) {
+      noise(ctx, d, t, { cut: 2400, cut2: 700, dur: 0.42, gain: 0.3, attack: 0.004, q: 0.7 });
+      for (let i = 0; i < 6; i++) {
+        const dt = 0.02 + i * 0.045 + (i % 2) * 0.012;
+        noise(ctx, d, t + dt, { cut: 1500 + i * 260, dur: 0.07, gain: 0.16 - i * 0.018, q: 3 });
+        tone(ctx, d, t + dt, { f: 620 + i * 95, f2: 380, dur: 0.06, gain: 0.05, type: "triangle" });
+      }
+      tone(ctx, d, t, { f: 120, f2: 60, dur: 0.25, gain: 0.18, type: "sine" });
+    },
+    strike(ctx, d, t) {
+      [784, 988, 1175, 1568].forEach((f, i) => bell(ctx, d, t + i * 0.075, f, 0.9 - i * 0.08, 0.13));
+    },
+    keyClick(ctx, d, t) {
+      noise(ctx, d, t, { cut: 3800, dur: 0.03, gain: 0.06, q: 2.5 });
+      tone(ctx, d, t, { f: 1900, f2: 1500, dur: 0.035, gain: 0.035, type: "square", filter: "lowpass", cut: 3000 });
+    },
+    unlock(ctx, d, t) {
+      tone(ctx, d, t, { f: 150, f2: 70, dur: 0.22, gain: 0.3, attack: 0.003, type: "sine" });
+      noise(ctx, d, t, { filter: "lowpass", cut: 700, dur: 0.12, gain: 0.22, attack: 0.002 });
+      noise(ctx, d, t + 0.07, { cut: 2100, dur: 0.05, gain: 0.1, q: 4 });
+      tone(ctx, d, t + 0.07, { f: 520, f2: 300, dur: 0.09, gain: 0.06, type: "triangle" });
+    },
+    cipherSuccess(ctx, d, t) {
+      bell(ctx, d, t, 659.25, 0.5, 0.12);
+      bell(ctx, d, t + 0.11, 987.77, 0.7, 0.12);
+    },
+    stepper(ctx, d, t) {
+      // stepper-motor whir: pulse train that steps upward in pitch
+      const steps = 7;
+      for (let i = 0; i < steps; i++) {
+        const st = t + i * 0.045;
+        tone(ctx, d, st, { f: 180 + i * 38, dur: 0.04, gain: 0.07, attack: 0.004, type: "square", filter: "lowpass", cut: 1400 });
+        tone(ctx, d, st, { f: 360 + i * 76, dur: 0.035, gain: 0.025, attack: 0.003, type: "sawtooth", filter: "bandpass", cut: 1800, q: 3 });
+      }
+      noise(ctx, d, t, { cut: 2600, dur: 0.32, gain: 0.03, attack: 0.03, trem: 22 });
+    },
+    partSnap(ctx, d, t) {
+      noise(ctx, d, t, { cut: 2800, dur: 0.035, gain: 0.16, q: 2 });
+      tone(ctx, d, t, { f: 420, f2: 180, dur: 0.08, gain: 0.14, attack: 0.002, type: "triangle" });
+      tone(ctx, d, t + 0.035, { f: 900, f2: 600, dur: 0.04, gain: 0.05, type: "sine" });
+    },
+    powerOn(ctx, d, t) {
+      tone(ctx, d, t, { f: 55, f2: 110, dur: 0.85, gain: 0.16, attack: 0.12, hold: 0.6, type: "sawtooth", filter: "lowpass", cut: 300, cut2: 700 });
+      noise(ctx, d, t + 0.05, { filter: "lowpass", cut: 900, dur: 0.8, gain: 0.05, attack: 0.2, hold: 0.55 });
+      tone(ctx, d, t + 0.02, { f: 120, dur: 0.8, gain: 0.05, attack: 0.15, hold: 0.55, type: "sine" });
+    },
+    bootChime(ctx, d, t) {
+      bell(ctx, d, t, 523.25, 0.6, 0.12);
+      bell(ctx, d, t + 0.16, 659.25, 0.6, 0.11);
+      bell(ctx, d, t + 0.32, 783.99, 0.9, 0.12);
+    },
+    correct(ctx, d, t) {
+      tone(ctx, d, t, { f: 880, dur: 0.16, gain: 0.13, attack: 0.005, type: "triangle" });
+      tone(ctx, d, t + 0.12, { f: 1318.5, dur: 0.38, gain: 0.13, attack: 0.005, type: "triangle" });
+      tone(ctx, d, t + 0.12, { f: 2637, dur: 0.2, gain: 0.03, attack: 0.004, type: "sine" });
+    },
+    wrong(ctx, d, t) {
+      tone(ctx, d, t, { f: 130, f2: 82, dur: 0.26, gain: 0.2, attack: 0.004, type: "sine" });
+      noise(ctx, d, t, { filter: "lowpass", cut: 320, dur: 0.14, gain: 0.1, attack: 0.003 });
+    },
+    stamp(ctx, d, t) {
+      tone(ctx, d, t, { f: 110, f2: 55, dur: 0.28, gain: 0.32, attack: 0.003, type: "sine" });
+      noise(ctx, d, t, { filter: "lowpass", cut: 1100, dur: 0.1, gain: 0.24, attack: 0.002 });
+      noise(ctx, d, t + 0.015, { cut: 1800, dur: 0.12, gain: 0.07, attack: 0.01, q: 0.8 });
+    },
+    achievement(ctx, d, t) {
+      bell(ctx, d, t, 659.25, 0.7, 0.12);
+      bell(ctx, d, t + 0.1, 830.61, 0.7, 0.12);
+      bell(ctx, d, t + 0.2, 1108.73, 1.1, 0.13);
+    },
+    levelUp(ctx, d, t) {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((f, i) => {
+        tone(ctx, d, t + i * 0.085, { f: f, dur: 0.5 + i * 0.08, gain: 0.11, attack: 0.006, type: "triangle" });
+      });
+      for (let i = 0; i < 7; i++) {
+        tone(ctx, d, t + 0.42 + i * 0.06, { f: 2093 + i * 310, dur: 0.35, gain: 0.028, attack: 0.01, type: "sine" });
+      }
+      noise(ctx, d, t + 0.4, { filter: "highpass", cut: 6000, dur: 0.7, gain: 0.025, attack: 0.15 });
+    },
+    loot(ctx, d, t, rarity) {
+      const sets = {
+        uncommon: [1318.5, 1760],
+        rare: [1174.7, 1568, 1975.5],
+        epic: [1046.5, 1318.5, 1568, 2093],
+        legendary: [784, 987.77, 1174.7, 1568, 1975.5, 2349.3]
+      };
+      const r = sets[rarity] ? rarity : "rare";
+      sets[r].forEach((f, i) => {
+        tone(ctx, d, t + i * 0.055, { f: f, dur: 0.45, gain: 0.055, attack: 0.004, type: "sine" });
+        tone(ctx, d, t + i * 0.055, { f: f * 1.5, dur: 0.2, gain: 0.012, attack: 0.003, type: "sine" });
+      });
+      if (r === "legendary") {
+        [392, 493.88, 587.33, 739.99].forEach((f, i) => {
+          tone(ctx, d, t + 0.05, { f: f, dur: 2.2, gain: 0.07, attack: 0.08, hold: 0.6, type: i % 2 ? "triangle" : "sine", vib: 5, vibDepth: 3 });
+        });
+        bell(ctx, d, t + 0.35, 1567.98, 1.6, 0.08);
+      }
+    },
+    meow(ctx, d, t) {
+      // short "meow": sawtooth source, pitch rises then falls, two moving formant bandpasses
+      const dur = 0.46;
+      const src = ctx.createOscillator();
+      src.type = "sawtooth";
+      src.frequency.setValueAtTime(520, t);
+      src.frequency.exponentialRampToValueAtTime(760, t + 0.13);
+      src.frequency.exponentialRampToValueAtTime(470, t + dur);
+      const vib = ctx.createOscillator(), vg = ctx.createGain();
+      vib.frequency.value = 5.5; vg.gain.value = 9;
+      vib.connect(vg); vg.connect(src.frequency);
+      const pre = ctx.createBiquadFilter();
+      pre.type = "lowpass"; pre.frequency.value = 4200;
+      src.connect(pre);
+      const out = ctx.createGain();
+      env(out, t, 0.9, 0.05, dur, 0.2);
+      [[700, 1150, 850, 5, 1.0], [1700, 2300, 1500, 6, 0.55], [2900, 3100, 2700, 7, 0.18]].forEach(fm => {
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass"; bp.Q.value = fm[3];
+        bp.frequency.setValueAtTime(fm[0], t);
+        bp.frequency.exponentialRampToValueAtTime(fm[1], t + 0.14);
+        bp.frequency.exponentialRampToValueAtTime(fm[2], t + dur);
+        const fg = ctx.createGain(); fg.gain.value = fm[4];
+        pre.connect(bp); bp.connect(fg); fg.connect(out);
+      });
+      const master = ctx.createGain(); master.gain.value = 0.22;
+      out.connect(master); master.connect(d);
+      src.start(t); vib.start(t); src.stop(t + dur + 0.05); vib.stop(t + dur + 0.05);
+    },
+    whoosh(ctx, d, t) {
+      noise(ctx, d, t, { cut: 300, cut2: 2400, dur: 0.95, gain: 0.2, attack: 0.35, q: 1.1 });
+      noise(ctx, d, t + 0.35, { cut: 2200, cut2: 400, dur: 0.7, gain: 0.14, attack: 0.1, q: 1.1 });
+      tone(ctx, d, t, { f: 180, f2: 420, glide: 0.6, dur: 1.0, gain: 0.04, attack: 0.3, type: "sine" });
+    },
+    finale(ctx, d, t) {
+      // gentle aurora shimmer pad, ~9 s, swells and fades, plays once
+      const dur = 9.0;
+      const chord = [196.0, 246.94, 293.66, 369.99, 392.0];
+      chord.forEach((f, i) => {
+        [-5, 5].forEach(det => {
+          const o = ctx.createOscillator();
+          o.type = i < 2 ? "sine" : "triangle";
+          o.frequency.value = f; o.detune.value = det;
+          const lp = ctx.createBiquadFilter();
+          lp.type = "lowpass"; lp.Q.value = 0.7;
+          lp.frequency.setValueAtTime(500, t);
+          lp.frequency.linearRampToValueAtTime(1900, t + 3.5);
+          lp.frequency.linearRampToValueAtTime(650, t + dur);
+          const g = ctx.createGain();
+          const peak = 0.055 - i * 0.005;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(peak, t + 2.6 + i * 0.2);
+          g.gain.setValueAtTime(peak, t + 5.4);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(lp); lp.connect(g); g.connect(d);
+          o.start(t); o.stop(t + dur + 0.1);
+        });
+      });
+      const shimmer = [1174.7, 1479.98, 1760, 1975.5, 2349.3, 1760, 1479.98, 1318.5, 1174.7];
+      shimmer.forEach((f, i) => {
+        const st = t + 1.6 + i * 0.62;
+        if (st < t + dur - 1.2) tone(ctx, d, st, { f: f, dur: 1.6, gain: 0.022, attack: 0.25, type: "sine" });
+      });
+    }
+  };
+
+  function ensureAudio() {
+    if (actx) return actx;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      actx = new AC();
+      masterBus = actx.createGain();
+      masterBus.gain.value = soundMuted ? 0 : 0.5;
+      const comp = actx.createDynamicsCompressor();
+      comp.threshold.value = -10; comp.knee.value = 10; comp.ratio.value = 8;
+      comp.attack.value = 0.003; comp.release.value = 0.2;
+      masterBus.connect(comp); comp.connect(actx.destination);
+    } catch (e) { actx = null; masterBus = null; }
+    return actx;
+  }
+
+  function unlockAudio() {
+    try {
+      const c = ensureAudio();
+      if (c && c.state !== "running" && c.state !== "closed" && c.resume) {
+        const p = c.resume();
+        if (p && p.catch) p.catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  function sfx(name, arg, delay) {
+    const entry = { name: name, arg: arg == null ? undefined : arg, ok: false, muted: soundMuted, at: Math.round(performance.now()), delay: delay || 0 };
+    soundLog.push(entry);
+    if (soundLog.length > 200) soundLog.shift();
+    try {
+      if (soundMuted) { entry.ok = true; entry.skipped = "muted"; return; }
+      const c = actx;
+      if (!c || !masterBus || !SYNTH[name]) { entry.ok = true; entry.skipped = c ? "unknown" : "no-context"; return; }
+      if (c.state !== "running") unlockAudio();
+      SYNTH[name](c, masterBus, c.currentTime + 0.01 + (delay || 0), arg);
+      entry.ok = true;
+    } catch (e) { entry.ok = false; entry.error = String(e && e.message || e); }
+  }
+
+  function updateSoundUI() {
+    const b = document.getElementById("btn-sound-toggle");
+    const n = document.getElementById("sound-note");
+    if (b) {
+      b.textContent = soundMuted ? "🔇" : "🔊";
+      b.setAttribute("aria-pressed", soundMuted ? "true" : "false");
+      b.setAttribute("aria-label", soundMuted ? "Unmute quest sounds" : "Mute quest sounds");
+    }
+    if (n) n.textContent = soundMuted
+      ? "🔇 Sound off · tap the speaker to turn sound on"
+      : "🔊 Sound on · tap the speaker to mute (iPhone: flip off silent mode)";
+  }
+
+  function setMuted(m) {
+    soundMuted = !!m;
+    try { localStorage.setItem(SOUND_KEY, soundMuted ? "1" : "0"); } catch (e) {}
+    try {
+      if (masterBus && actx) masterBus.gain.setTargetAtTime(soundMuted ? 0 : 0.5, actx.currentTime, 0.02);
+    } catch (e) { try { if (masterBus) masterBus.gain.value = soundMuted ? 0 : 0.5; } catch (e2) {} }
+    updateSoundUI();
+  }
+
+  ["pointerdown", "touchend", "keydown"].forEach(ev => {
+    document.addEventListener(ev, unlockAudio, { capture: true, passive: true });
+  });
+  document.addEventListener("click", e => {
+    unlockAudio();
+    try {
+      const tgt = e.target && e.target.closest ? e.target.closest("button, .quest-card, .mg-choice") : null;
+      if (tgt && tgt.closest("#quest-overlay") && tgt.id !== "btn-sound-toggle") sfx("click");
+    } catch (err) {}
+  }, true);
+  document.addEventListener("visibilitychange", () => {
+    try {
+      if (document.visibilityState === "visible" && actx && actx.state !== "running" && actx.resume) {
+        const p = actx.resume(); if (p && p.catch) p.catch(() => {});
+      }
+    } catch (e) {}
+  });
+  const soundBtn = document.getElementById("btn-sound-toggle");
+  if (soundBtn) soundBtn.addEventListener("click", () => { unlockAudio(); setMuted(!soundMuted); });
+  updateSoundUI();
+
+  window.__justinSound = {
+    log: soundLog,
+    synth: SYNTH,
+    state: () => ({ created: !!actx, state: actx ? actx.state : null, muted: soundMuted, master: masterBus ? masterBus.gain.value : null }),
+    play: (name, arg) => sfx(name, arg)
+  };
 
   const overlay = document.getElementById("quest-overlay");
   document.getElementById("constellation-42").addEventListener("click", () => { overlay.classList.add("open"); renderHUD(); });
